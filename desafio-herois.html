@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio dos Heróis das Palavras</title>
+<meta name="claude:search" content="Jogo online de múltipla escolha para revisar o Capítulo 2 de Língua Portuguesa do 5º ano em sala, com 2 a 4 times. Cartas de quatro cores (cordel e rimas, sons do X, palavras compostas, X ou CH), quatro alternativas, 30 segundos e chance de roubo, com trilhas de música originais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--roxo:#6A2FE0;--rosa:#FF3D7F;--ouro:#FFD23F;--tinta:#2A1B3D;--verde:#00B862}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--tinta);font:17px/1.45 Nunito,'Segoe UI',sans-serif;overflow-x:clip;
+ background:repeating-conic-gradient(from 0deg at 50% 30%,#6A2FE0 0 7.5deg,#7C42F2 7.5deg 15deg) fixed,#6A2FE0}
+button{font:inherit;cursor:pointer;border:3px solid var(--tinta);border-radius:16px;min-height:48px;padding:8px 18px;font-weight:900;color:var(--tinta);background:#fff;box-shadow:0 4px 0 var(--tinta);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ouro);outline-offset:3px}
+button:disabled{cursor:default;transform:none}
+input{font:inherit;font-size:17px;font-weight:800;border:3px solid var(--tinta);border-radius:12px;padding:8px 12px;width:100%;color:var(--tinta);background:#fff}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--tinta);color:#fff}
+header h1{margin:0;font:400 clamp(26px,4vw,38px)/1.05 'Lilita One',sans-serif;color:var(--ouro);letter-spacing:.5px}
+header small{font-weight:800;color:#d9cfee}
+header nav{display:flex;gap:8px;flex-wrap:wrap}
+header nav button{min-height:44px;padding:6px 14px;font-size:15px;box-shadow:0 3px 0 #000}
+#bMus{background:var(--ouro)}#bMus.off{background:#fff}
+main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
+.painel{background:#fff;border:4px solid var(--tinta);border-radius:26px;box-shadow:0 8px 0 var(--tinta);padding:clamp(16px,3vw,32px)}
+.abre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.abre h2{font:400 clamp(34px,6vw,58px)/1.02 'Lilita One',sans-serif;margin:0 0 10px;color:var(--roxo)}
+.abre p{margin:0 0 14px}
+.mascote{width:100%;max-width:420px;display:block;margin:auto}
+.qtd{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.qtd button[aria-pressed=true]{background:var(--ouro)}
+.nomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.nomes label{display:flex;align-items:center;gap:8px;font-weight:900}
+.bola{width:22px;height:22px;border-radius:50%;border:3px solid var(--tinta);flex:none}
+.grande{font-size:22px;padding:12px 30px;background:var(--rosa);color:#fff}
+.regras{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding:0;list-style:none}
+.regras li{flex:1 1 180px;background:#F3EDFF;border:3px solid var(--tinta);border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px}
+.regras b{display:block;font:400 19px 'Lilita One',sans-serif;color:var(--roxo)}
+.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.time{background:#fff;border:4px solid var(--tinta);border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 var(--tinta)}
+.time .n{flex:1;font-weight:900;line-height:1.15}
+.time .p{font:400 34px/1 'Lilita One',sans-serif}
+.time.vez{background:var(--ouro);transform:translateY(-4px)}
+.time.vez .n:after{content:'É a vez!';display:block;font-size:13px;font-weight:900}
+.vezde{font:400 clamp(26px,4.5vw,42px)/1.05 'Lilita One',sans-serif;margin:0 0 6px;text-align:center}
+.dica{text-align:center;margin:0 0 18px;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cat{min-height:150px;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:19px;padding:14px;text-align:center}
+.cat:disabled{opacity:.4}
+.cat svg{width:54px;height:54px}
+.cat small{font-weight:800;font-size:14px;background:rgba(0,0,0,.22);border-radius:10px;padding:2px 10px}
+.sorte{display:block;margin:16px auto 0;background:var(--ouro)}
+.carta{max-width:900px;margin:0 auto;background:#fff;border:5px solid var(--tinta);border-radius:30px;box-shadow:0 10px 0 var(--tinta);overflow:hidden}
+.ctopo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;color:#fff;font-weight:900;font-size:19px;border-bottom:5px solid var(--tinta);flex-wrap:wrap}
+.ctopo span{display:flex;align-items:center;gap:8px}
+.ctopo svg{width:30px;height:30px}
+.pts{background:var(--ouro);color:var(--tinta);border:3px solid var(--tinta);border-radius:12px;padding:2px 12px;font-size:16px}
+.cmeio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:clamp(16px,3vw,28px) clamp(18px,3vw,34px)}
+.quem{display:inline-block;font-weight:900;font-size:16px;color:#fff;border:3px solid var(--tinta);border-radius:12px;padding:2px 12px;margin-bottom:8px}
+.perg{font:900 clamp(23px,3.3vw,35px)/1.2 Nunito,sans-serif;margin:0}
+.relogio{width:110px;height:110px;position:relative;flex:none;padding:0;border:0;box-shadow:none;background:none;min-height:0}
+.relogio svg{width:100%;height:100%;transform:rotate(-90deg)}
+.relogio b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 38px 'Lilita One',sans-serif}
+.relogio.fim b{font-size:16px;text-align:center;line-height:1.05;color:var(--rosa)}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 clamp(18px,3vw,34px) 18px}
+.op{display:flex;align-items:center;gap:12px;text-align:left;min-height:66px;font-size:clamp(18px,2.2vw,23px);font-weight:800;background:#F6F2FF;line-height:1.2}
+.op .l{width:40px;height:40px;border-radius:50%;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font:400 21px 'Lilita One',sans-serif}
+.op:not(:disabled):hover{background:#FFF3C2}
+.op.certa{background:var(--verde);color:#fff}
+.op.certa .l{background:#fff;color:var(--verde)}
+.op.errada{background:#FFD6E3;color:#8a2045;text-decoration:line-through}
+.op.apagada{opacity:.55}
+.aviso{margin:0 clamp(18px,3vw,34px) 14px;border:3px solid var(--tinta);border-radius:16px;padding:12px 16px;font-weight:900;font-size:clamp(18px,2.3vw,23px);text-align:center}
+.aviso.bom{background:#DFFBEA}.aviso.mau{background:#FFE3EC}
+.aviso small{display:block;font-weight:700;font-size:17px;margin-top:4px}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:0 20px 24px}
+.prox{background:var(--ouro);font-size:20px}
+.fim h2{font:400 clamp(34px,6vw,56px)/1.05 'Lilita One',sans-serif;text-align:center;margin:0 0 4px;color:var(--roxo)}
+.fim p{text-align:center;margin:0 0 20px;font-weight:800}
+.barras{display:grid;gap:12px}
+.barra{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:900}
+.barra div{height:38px;border:3px solid var(--tinta);border-radius:12px;background:#eee;overflow:hidden}
+.barra div span{display:block;height:100%}
+.barra b{font:400 30px 'Lilita One',sans-serif;text-align:right}
+.rodape{color:#fff;text-align:center;font-weight:700;font-size:14px;margin-top:22px;opacity:.92}
+[hidden]{display:none!important}
+@media(max-width:760px){.abre{grid-template-columns:1fr}.mascote{max-width:260px}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cmeio{grid-template-columns:1fr}.relogio{margin:auto;width:92px;height:92px}.nomes{grid-template-columns:1fr}.ops{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Desafio dos Heróis das Palavras</h1><small>Revisão de Língua Portuguesa – 5º ano – Capítulo 2</small></div>
+ <nav>
+  <button id="bMus" type="button" aria-label="Trocar ou desligar a música">🎵 Música</button>
+  <button id="bDesf" type="button" hidden>↶ Desfazer</button>
+  <button id="bFim" type="button" hidden>Encerrar jogo</button>
+ </nav>
+</header>
+
+<main>
+ <section id="telaAbre" class="painel abre">
+  <div>
+   <h2>Quem é o herói das palavras?</h2>
+   <p>São 54 perguntas sobre o Capítulo 2, cada uma com 4 alternativas: cordel e rimas, os sons da letra X, palavras compostas e X ou CH. Projete na sala e jogue em times!</p>
+   <b>Quantos times?</b>
+   <div class="qtd" id="qtd"></div>
+   <div class="nomes" id="nomes"></div>
+   <button class="grande" id="bComeca" type="button">Começar o jogo ▶</button>
+  </div>
+  <svg class="mascote" viewBox="0 0 300 300" role="img" aria-label="Livro aberto sorridente com um balão de fala">
+   <ellipse cx="150" cy="282" rx="112" ry="11" fill="#2A1B3D" opacity=".2"/>
+   <path d="M30,150 Q90,130 150,150 Q210,130 270,150 L270,262 Q210,244 150,264 Q90,244 30,262 Z" fill="#7B2FF7" stroke="#2A1B3D" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M44,138 Q96,118 150,142 L150,250 Q96,228 44,246 Z" fill="#fff" stroke="#2A1B3D" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M256,138 Q204,118 150,142 L150,250 Q204,228 256,246 Z" fill="#F4EFFF" stroke="#2A1B3D" stroke-width="5" stroke-linejoin="round"/>
+   <g stroke="#C9BFE6" stroke-width="5" stroke-linecap="round"><line x1="70" y1="200" x2="132" y2="200"/><line x1="70" y1="218" x2="132" y2="218"/><line x1="70" y1="236" x2="120" y2="236"/><line x1="168" y1="200" x2="230" y2="200"/><line x1="168" y1="218" x2="230" y2="218"/><line x1="180" y1="236" x2="230" y2="236"/></g>
+   <circle cx="112" cy="170" r="15" fill="#fff" stroke="#2A1B3D" stroke-width="5"/><circle cx="115" cy="172" r="8.7" fill="#2A1B3D"/><circle cx="112" cy="168" r="3.3" fill="#fff"/>
+   <circle cx="188" cy="170" r="15" fill="#fff" stroke="#2A1B3D" stroke-width="5"/><circle cx="191" cy="172" r="8.7" fill="#2A1B3D"/><circle cx="188" cy="168" r="3.3" fill="#fff"/>
+   <path d="M134,190 Q150,206 166,190" fill="none" stroke="#2A1B3D" stroke-width="5" stroke-linecap="round"/>
+   <ellipse cx="94" cy="192" rx="9" ry="5" fill="#FF7BAC" opacity=".6"/><ellipse cx="206" cy="192" rx="9" ry="5" fill="#FF7BAC" opacity=".6"/>
+   <g transform="translate(96,22)"><path d="M0,12 Q0,0 12,0 H96 Q108,0 108,12 V58 Q108,70 96,70 H52 L36,90 L38,70 H12 Q0,70 0,58Z" fill="#fff" stroke="#2A1B3D" stroke-width="5" stroke-linejoin="round"/><text x="54" y="51" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="42" fill="#FF3D7F">X?!</text></g>
+   <path d="M46,44 Q46,60 62,60 Q46,60 46,76 Q46,60 30,60 Q46,60 46,44Z" fill="#FFD23F" stroke="#2A1B3D" stroke-width="3"/>
+   <path d="M256,36 Q256,48 268,48 Q256,48 256,60 Q256,48 244,48 Q256,48 256,36Z" fill="#FF3D7F" stroke="#2A1B3D" stroke-width="3"/>
+   <path d="M268,140 Q268,150 278,150 Q268,150 268,160 Q268,150 258,150 Q268,150 268,140Z" fill="#3DDCFF" stroke="#2A1B3D" stroke-width="3"/>
+  </svg>
+  <ul class="regras" style="grid-column:1/-1">
+   <li><b>1. Escolha a cor</b>O time da vez escolhe uma das 4 cores de carta.</li>
+   <li><b>2. Marque</b>O time tem 30 segundos para combinar e clicar na alternativa certa.</li>
+   <li><b>3. Pontue</b>Carta ★ vale 1 ponto, carta ★★ vale 2 pontos.</li>
+   <li><b>4. Roubo!</b>Errou? Outro time tenta as alternativas que sobraram e ganha 1 ponto.</li>
+  </ul>
+ </section>
+
+ <section id="telaJogo" hidden>
+  <div class="placar" id="placar"></div>
+  <div id="escolha" class="painel">
+   <p class="vezde" id="vezde"></p>
+   <p class="dica">Escolha a cor da carta:</p>
+   <div class="cats" id="cats"></div>
+   <button class="sorte" id="bSorte" type="button">🎲 Carta surpresa (qualquer cor)</button>
+  </div>
+  <div id="cartaBox" hidden>
+   <div class="carta">
+    <div class="ctopo" id="ctopo"></div>
+    <div class="cmeio">
+     <div><span class="quem" id="quem"></span><p class="perg" id="perg"></p></div>
+     <button class="relogio" id="relogio" type="button" aria-label="Pausar ou continuar o tempo">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#F3EDFF" stroke="#2A1B3D" stroke-width="6"/><circle id="arco" cx="60" cy="60" r="52" fill="none" stroke="#FF3D7F" stroke-width="10" stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round"/></svg>
+      <b id="seg">30</b>
+     </button>
+    </div>
+    <div class="ops" id="ops"></div>
+    <div id="aviso" class="aviso" hidden></div>
+    <div class="acoes" id="acoes"></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="telaFim" class="painel fim" hidden>
+  <h2 id="campeao"></h2>
+  <p id="fimTxt"></p>
+  <div class="barras" id="barras"></div>
+  <div class="acoes" style="margin-top:22px"><button class="grande" id="bNovo" type="button">Jogar de novo ↻</button></div>
+ </section>
+ <p class="rodape">Conteúdos do Capítulo 2 – “Mais de um som, mais de uma palavra” (Coleção AZ, 5º ano, Volume A, p. 44-61). Perguntas e músicas originais para revisão em sala.</p>
+</main>
+
+<script>
+{
+const CAT = {
+ H:{nome:'Cordel e rimas', cor:'#8E5CFF', ic:'<path d="M4 8 Q16 4 28 8 Q40 4 52 8 V46 Q40 42 28 46 Q16 42 4 46Z" fill="#fff" stroke="#2A1B3D" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 8 V46" stroke="#2A1B3D" stroke-width="3.5"/><path d="M10 18 H22 M10 26 H22 M34 18 H46 M34 26 H46" stroke="#C9BFE6" stroke-width="3" stroke-linecap="round"/>'},
+ F:{nome:'Sons do X', cor:'#FF3D7F', ic:'<circle cx="28" cy="28" r="24" fill="#fff" stroke="#2A1B3D" stroke-width="3.5"/><text x="28" y="41" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="36" fill="#FF3D7F">X</text>'},
+ V:{nome:'Palavras compostas', cor:'#1E7FE0', ic:'<rect x="3" y="16" width="24" height="22" rx="9" fill="#fff" stroke="#2A1B3D" stroke-width="3.5"/><rect x="29" y="16" width="24" height="22" rx="9" fill="#FFD23F" stroke="#2A1B3D" stroke-width="3.5"/><path d="M20 27 H36" stroke="#2A1B3D" stroke-width="4" stroke-linecap="round"/>'},
+ S:{nome:'X ou CH?', cor:'#00A862', ic:'<circle cx="28" cy="28" r="24" fill="#fff" stroke="#2A1B3D" stroke-width="3.5"/><text x="28" y="38" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="26" fill="#00A862">CH</text>'}
+};
+/* [cor, pontos, pergunta, alternativa certa, [3 erradas], explicação] */
+const Q = [
+["H", 1, "Como se chama a poesia popular contada em versos e vendida em folhetos nas feiras?", "Cordel", ["Notícia", "Receita", "Bilhete"], "O cordel é poesia popular vendida em folhetos."],
+["H", 1, "Por que o cordel tem esse nome?", "Os folhetos ficavam pendurados em cordões", ["Era escrito com corda", "Só falava de cordas", "Era lido em uma corda bamba"], "Nas feiras, os folhetos ficavam pendurados em cordões."],
+["H", 1, "Cada linha de um poema se chama...", "verso", ["estrofe", "parágrafo", "título"], "Cada linha do poema é um verso."],
+["H", 1, "Um grupo de versos forma uma...", "estrofe", ["frase", "página", "manchete"], "Vários versos juntos formam uma estrofe."],
+["H", 1, "Rimas são palavras com...", "o som final igual ou parecido", ["a mesma primeira letra", "o mesmo número de letras", "significados opostos"], "Rimar é ter o som final parecido."],
+["H", 1, "Qual palavra rima com TEIA?", "cadeia", ["aranha", "parede", "herói"], "Tei-a, cadei-a: o final soa igual."],
+["H", 1, "Qual palavra rima com COMUM?", "nenhum", ["comida", "jovem", "herói"], "Comum e nenhum terminam com o mesmo som."],
+["H", 2, "Nos cordéis do livro, numa estrofe de seis versos, quais versos rimam?", "O 2º, o 4º e o 6º", ["Só o 1º e o 2º", "Todos os versos", "Nenhum verso"], "Rimam os versos pares: 2º, 4º e 6º."],
+["H", 1, "Quem escreve cordéis é chamado de...", "cordelista", ["jornalista", "dentista", "motorista"], "Quem faz cordel é o cordelista."],
+["H", 2, "No cordel do livro, qual é o nome do Homem-Aranha quando não está transformado?", "Peter Parker", ["Márcio Fabiano", "Baratão", "Pedrinho"], "O cordel conta que o nome dele é Peter Parker."],
+["H", 2, "No cordel do livro, como o Homem-Aranha ganhou seus poderes?", "Foi picado por uma aranha em mutação", ["Caiu em um rio mágico", "Ganhou de presente de um rei", "Nasceu com eles em outro planeta"], "Numa excursão, ele foi picado por uma aranha."],
+["H", 2, "Para o livro, quem pode ser um herói do dia a dia?", "Quem usa a inteligência e a solidariedade para ajudar", ["Só quem tem capa e superpoder", "Só quem aparece na TV", "Quem nunca erra"], "Heróis de verdade ajudam a fazer um mundo melhor."],
+["H", 2, "Na fábula, o ratinho achou que o galo era o gato. Qual é a moral?", "Quem vê cara não vê coração", ["Devagar se vai ao longe", "A união faz a força", "Quem tudo quer tudo perde"], "As aparências enganam."],
+["H", 2, "O cordel usa palavras como “pra” e “cachola”. Por quê?", "É poesia popular, feita para ser lida em voz alta ao povo", ["O autor não sabia escrever", "É um texto de jornal", "É uma lei"], "O cordel usa a linguagem do dia a dia."],
+["F", 1, "Em “embaixadora”, o X tem som de...", "CH", ["Z", "CS", "S"], "Embai-CH-adora."],
+["F", 1, "Em “existia”, o X tem som de...", "Z", ["CH", "CS", "SS"], "E-Z-istia."],
+["F", 1, "Em “táxi”, o X tem som de...", "CS", ["CH", "Z", "S"], "Tác-si: som de CS."],
+["F", 1, "Em “auxiliar”, o X tem som de...", "SS", ["CH", "Z", "CS"], "Au-SS-iliar."],
+["F", 1, "Em “texto”, o X tem som de...", "S", ["CH", "Z", "CS"], "Tes-to: som de S."],
+["F", 2, "Em “exceto”, o que acontece com o X?", "Fica sem som próprio: só ouvimos o C", ["Tem som de CH", "Tem som de Z", "Tem som de CS"], "Em exceto, o X não tem som só dele."],
+["F", 1, "Em qual palavra o X tem som de CH?", "xadrez", ["exame", "táxi", "próximo"], "Xadrez começa com som de CH."],
+["F", 1, "Em qual palavra o X tem som de Z?", "exame", ["xícara", "táxi", "texto"], "E-Z-ame."],
+["F", 2, "Em qual palavra o X tem som de CS?", "saxofone", ["xarope", "exato", "próximo"], "Sa-CS-ofone."],
+["F", 2, "Em qual palavra o X tem som de SS?", "próximo", ["peixe", "exemplo", "fixo"], "Pró-SS-imo."],
+["F", 2, "Em “extintor”, o X tem som de...", "S", ["Z", "CH", "CS"], "Es-tintor: som de S."],
+["F", 1, "Qual é o som do X em “peixe”?", "CH", ["Z", "CS", "SS"], "Pei-CH-e."],
+["F", 2, "Qual adjetivo para a Mulher-Maravilha tem X com som de CH?", "xereta", ["excepcional", "exata", "exímia"], "Xereta: X com som de CH."],
+["F", 2, "Em qual grupo o X tem o mesmo som em todas as palavras?", "peixe, caixa, lixo", ["táxi, exame, texto", "próximo, xícara, fixo", "exato, luxo, máximo"], "Em peixe, caixa e lixo o X soa como CH."],
+["V", 1, "O que é uma palavra composta?", "Duas ou mais palavras que formam uma só, com novo sentido", ["Uma palavra muito comprida", "Uma palavra com acento", "Uma palavra que rima"], "Ex.: guarda + chuva = guarda-chuva."],
+["V", 1, "Qual destas é uma palavra composta?", "guarda-chuva", ["chuva", "guardar", "chuvoso"], "Guarda-chuva junta guarda + chuva."],
+["V", 1, "Como se chama o tracinho de “aranha-marrom”?", "Hífen", ["Travessão", "Vírgula", "Til"], "O tracinho que une as palavras é o hífen."],
+["V", 2, "Qual palavra composta é escrita SEM hífen?", "passatempo", ["beija-flor", "guarda-chuva", "arco-íris"], "Passa + tempo = passatempo, tudo junto."],
+["V", 2, "“Planalto” é formado por...", "plano + alto", ["planeta + alto", "plantar + salto", "plano + falta"], "Plano + alto = planalto."],
+["V", 1, "Qual é o nome composto de uma aranha do cordel do livro?", "viúva-negra", ["tarântula", "aranhinha", "aracnídeo"], "Viúva-negra: viúva + negra."],
+["V", 2, "Em “guarda-chuva”, a palavra “guarda” é um...", "verbo", ["substantivo", "adjetivo", "numeral"], "Guarda vem do verbo guardar."],
+["V", 2, "Em “onça-pintada”, a palavra “pintada” é um...", "adjetivo", ["verbo", "numeral", "artigo"], "Pintada diz como é a onça."],
+["V", 1, "Qual dia da semana é uma palavra composta?", "segunda-feira", ["sábado", "domingo", "hoje"], "Segunda + feira."],
+["V", 1, "Qual palavra composta é o nome de um pássaro?", "beija-flor", ["sabiá", "urubu", "galo"], "Beija + flor."],
+["V", 2, "“Vaivém” é formado por...", "vai + vém", ["vaiar + vem", "vela + vem", "vai + bem"], "Vai + vém = vaivém."],
+["V", 2, "O personagem de Lobato que não gastava nada se chamava...", "Unha-de-Fome", ["Mão-Aberta", "Pé-de-Vento", "Sabe-Tudo"], "Unha-de-Fome era muito apegado ao dinheiro."],
+["V", 2, "O que significa “pão-duro”?", "Pessoa que não gosta de gastar dinheiro", ["Pão velho", "Padeiro forte", "Pão de queijo"], "O sentido novo é diferente de pão + duro."],
+["V", 1, "Quais nomes de heróis são palavras compostas?", "Homem-Aranha e Mulher-Maravilha", ["Peter e Diana", "Herói e vilão", "Aranha e teia"], "Homem + Aranha; Mulher + Maravilha."],
+["S", 1, "Complete: pei__e", "X (peixe)", ["CH (peiche)", "S (peise)", "Z (peize)"], "Depois de ditongo (ei), usamos X."],
+["S", 1, "Complete: cai__a", "X (caixa)", ["CH (caicha)", "SS (caissa)", "S (caisa)"], "Depois de ditongo (ai), usamos X."],
+["S", 1, "Complete: en__ada", "X (enxada)", ["CH (enchada)", "S (ensada)", "Z (enzada)"], "Depois de EN, usamos X."],
+["S", 1, "Complete: __uva", "CH (chuva)", ["X (xuva)", "S (suva)", "Z (zuva)"], "Chuva se escreve com CH."],
+["S", 2, "Qual palavra está escrita corretamente?", "enxugar", ["enchugar", "ensugar", "enjugar"], "Depois de EN, usamos X."],
+["S", 2, "Qual palavra está escrita corretamente?", "baixo", ["baicho", "baiso", "baisso"], "Depois de ditongo (ai), usamos X."],
+["S", 1, "Qual palavra está escrita corretamente?", "chinelo", ["xinelo", "shinelo", "chinelho"], "Chinelo se escreve com CH."],
+["S", 2, "Qual palavra está escrita corretamente?", "xícara", ["chícara", "shícara", "xícarra"], "Xícara se escreve com X."],
+["S", 2, "Qual é a pista para escrever “frouxo” com X?", "Antes do X há duas vogais juntas (ou)", ["Começa com EN", "É uma palavra composta", "Termina com O"], "Depois de ditongo, usamos X."],
+["S", 2, "Qual é a pista para escrever “enxame” com X?", "Começa com EN antes do X", ["Tem duas vogais juntas antes do X", "Tem acento", "É um verbo"], "Depois de EN, usamos X."],
+["S", 2, "“Encher” é escrito com CH, mesmo começando com EN. Por quê?", "Vem da palavra “cheio”", ["Porque é um verbo", "Porque tem duas vogais", "Porque rima com “mulher”"], "Encher vem de cheio, que tem CH."],
+["S", 1, "Complete: fai__a", "X (faixa)", ["CH (faicha)", "S (faisa)", "SS (faissa)"], "Depois de ditongo (ai), usamos X."]
+];
+const CORES = ['#FF3D7F','#1E7FE0','#00A862','#FF8A1F'];
+const PADRAO = ['Time Rosa','Time Azul','Time Verde','Time Laranja'];
+const LETRAS = 'ABCD';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const misturar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const alt = (q, i) => i === 0 ? Q[q][3] : Q[q][4][i - 1];
+
+let S, hist = [];
+const novo = () => ({fase:'abre', n:2, nomes:PADRAO.slice(), times:[], vez:0, monte:[], carta:null, ordem:[], erradas:[], etapa:'', ladrao:-1, ganhou:-1, tempoAcabou:false, lidas:0});
+const salvar = () => { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift(); };
+
+function desenhar() {
+ $('telaAbre').hidden = S.fase !== 'abre';
+ $('telaJogo').hidden = S.fase !== 'jogo';
+ $('telaFim').hidden = S.fase !== 'fim';
+ $('bDesf').hidden = $('bFim').hidden = S.fase !== 'jogo';
+ $('bDesf').disabled = !hist.length;
+ if (S.fase === 'abre') abre();
+ if (S.fase === 'jogo') jogo();
+ if (S.fase === 'fim') fim();
+}
+
+function abre() {
+ $('qtd').innerHTML = [2,3,4].map(k => `<button type="button" data-n="${k}" aria-pressed="${S.n === k}">${k} times</button>`).join('');
+ $('nomes').innerHTML = Array.from({length:S.n}, (_, i) => `<label><span class="bola" style="background:${CORES[i]}"></span><input id="nome${i}" data-i="${i}" maxlength="20" value="${esc(S.nomes[i])}" aria-label="Nome do time ${i+1}"></label>`).join('');
+}
+
+const nomeT = i => `<span style="color:${CORES[i]}">${esc(S.times[i].nome)}</span>`;
+
+function jogo() {
+ $('placar').innerHTML = S.times.map((t, i) => `<div class="time${i === S.vez ? ' vez' : ''}"><span class="bola" style="background:${CORES[i]}"></span><span class="n">${esc(t.nome)}</span><span class="p">${t.pts}</span></div>`).join('');
+ const sem = S.carta === null;
+ $('escolha').hidden = !sem; $('cartaBox').hidden = sem;
+ if (sem) {
+  $('vezde').innerHTML = `Vez do ${nomeT(S.vez)}!`;
+  $('cats').innerHTML = Object.keys(CAT).map(k => {
+   const c = CAT[k], r = S.monte.filter(i => Q[i][0] === k).length;
+   return `<button type="button" class="cat" data-k="${k}" style="background:${c.cor}" ${r ? '' : 'disabled'}><svg viewBox="0 0 56 56">${c.ic}</svg>${c.nome}<small>${r} carta${r === 1 ? '' : 's'}</small></button>`;
+  }).join('');
+  $('bSorte').disabled = !S.monte.length;
+  return;
+ }
+ const q = S.carta, [k, p, perg, , , expl] = Q[q], c = CAT[k], et = S.etapa;
+ const respondendo = et === 'pergunta' || et === 'roubo';
+ const mostra = et === 'certo' || et === 'revela';
+ $('ctopo').style.background = c.cor;
+ $('ctopo').innerHTML = `<span><svg viewBox="0 0 56 56">${c.ic}</svg>${c.nome}</span><span class="pts">${'★'.repeat(p)} ${p} ponto${p > 1 ? 's' : ''}</span>`;
+ $('perg').textContent = perg;
+ const quem = et === 'roubo' ? S.ladrao : S.vez;
+ $('quem').hidden = !respondendo;
+ $('quem').style.background = CORES[quem];
+ $('quem').textContent = et === 'roubo' ? `Roubo! Responde: ${S.times[quem].nome}` : `Responde: ${S.times[quem].nome}`;
+ $('relogio').style.visibility = respondendo ? 'visible' : 'hidden';
+ $('ops').innerHTML = S.ordem.map((i, pos) => {
+  const errada = S.erradas.includes(i), certa = mostra && i === 0;
+  const cls = certa ? ' certa' : errada ? ' errada' : mostra ? ' apagada' : '';
+  return `<button type="button" class="op${cls}" data-o="${i}" ${respondendo && !errada ? '' : 'disabled'}><span class="l">${LETRAS[pos]}</span><span>${esc(alt(q, i))}</span></button>`;
+ }).join('');
+ const av = $('aviso');
+ av.hidden = respondendo;
+ if (et === 'certo') {
+  av.className = 'aviso bom';
+  av.innerHTML = `✔ Acertou! +${S.ladrao === S.ganhou && S.ladrao >= 0 ? 1 : p} ponto${(S.ladrao === S.ganhou && S.ladrao >= 0 ? 1 : p) > 1 ? 's' : ''} para o ${nomeT(S.ganhou)}<small>${esc(expl)}</small>`;
+ } else if (et === 'revela') {
+  av.className = 'aviso mau';
+  av.innerHTML = `A resposta certa está em verde.<small>${esc(expl)}</small>`;
+ } else if (et === 'roubar') {
+  av.className = 'aviso mau';
+  av.innerHTML = `${S.tempoAcabou ? '⏰ Tempo esgotado!' : '✘ Errou!'} Algum time quer roubar?<small>Quem roubar tenta as alternativas que sobraram e ganha 1 ponto se acertar.</small>`;
+ }
+ let ac = '';
+ if (et === 'roubar') ac = S.times.map((t, i) => i === S.vez ? '' : `<button type="button" data-r="${i}" style="background:${CORES[i]};color:#fff">${esc(t.nome)} vai roubar</button>`).join('') + '<button type="button" data-r="-1">Ninguém: mostrar resposta</button>';
+ if (mostra) ac = `<button type="button" class="prox" id="bProx">${S.monte.length ? 'Próxima pergunta ▶' : 'Ver o resultado 🏆'}</button>`;
+ $('acoes').innerHTML = ac;
+}
+
+function fim() {
+ const max = Math.max(1, ...S.times.map(t => t.pts));
+ const top = Math.max(...S.times.map(t => t.pts));
+ const venc = S.times.filter(t => t.pts === top);
+ $('campeao').textContent = venc.length > 1 ? 'Empate! 🎉' : `${venc[0].nome} venceu! 🏆`;
+ $('fimTxt').textContent = `${S.lidas} pergunta${S.lidas === 1 ? ' respondida' : 's respondidas'}. Parabéns a todos os times!`;
+ $('barras').innerHTML = S.times.map((t, i) => ({t, i})).sort((a, b) => b.t.pts - a.t.pts).map(({t, i}) => `<div class="barra"><span>${esc(t.nome)}</span><div><span style="width:${t.pts / max * 100}%;background:${CORES[i]}"></span></div><b>${t.pts}</b></div>`).join('');
+}
+
+/* relógio */
+let tempo = 30, tempoMax = 30, tik = null;
+const ARCO = 326.7;
+function mostraTempo() {
+ $('seg').textContent = tempo > 0 ? tempo : 'Tempo esgotado!';
+ $('relogio').classList.toggle('fim', tempo <= 0);
+ $('arco').style.strokeDashoffset = ARCO * (1 - tempo / tempoMax);
+}
+function paraTempo() { clearInterval(tik); tik = null; }
+function iniciaTempo(seg) { paraTempo(); tempo = tempoMax = seg; mostraTempo(); rodaTempo(); }
+function rodaTempo() {
+ if (tik || tempo <= 0) return;
+ tik = setInterval(() => { tempo--; mostraTempo(); if (tempo <= 5 && tempo > 0) tique(); if (tempo <= 0) { paraTempo(); acabouTempo(); } }, 1000);
+}
+function acabouTempo() {
+ bip();
+ if (S.etapa === 'pergunta') { salvar(); S.tempoAcabou = true; S.etapa = S.times.length > 1 ? 'roubar' : 'revela'; somErro(); desenhar(); }
+ else if (S.etapa === 'roubo') { salvar(); S.etapa = 'revela'; somErro(); desenhar(); }
+}
+
+/* música: trilhas originais tocadas pelo próprio navegador */
+let ctx, mest, musG, trilha = 0, prox = 0, passo = 0, seq = null, ruido;
+const TRILHAS = ['Agente secreto', 'Balada eletrônica', 'Festa'];
+try { const v = localStorage.getItem('desafioTrilha'); if (v !== null) trilha = +v; } catch (e) {}
+if (!(trilha >= 0 && trilha <= 3)) trilha = 0;
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+function audio() {
+ if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+ try {
+  ctx = new AudioContext(); mest = ctx.createGain(); mest.gain.value = .9; mest.connect(ctx.destination);
+  musG = ctx.createGain(); musG.gain.value = .55; musG.connect(mest);
+  ruido = ctx.createBuffer(1, ctx.sampleRate * .2, ctx.sampleRate);
+  const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return true;
+ } catch (e) { return false; }
+}
+function nota(f, t, dur, tipo, vol, dest) {
+ const o = ctx.createOscillator(), g = ctx.createGain();
+ o.type = tipo; o.frequency.value = f;
+ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+ o.connect(g); g.connect(dest || mest); o.start(t); o.stop(t + dur + .02);
+}
+function barulho(t, freq, tipo, vol, dur) {
+ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+ s.buffer = ruido; f.type = tipo; f.frequency.value = freq;
+ g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+ s.connect(f); f.connect(g); g.connect(musG); s.start(t); s.stop(t + dur + .02);
+}
+const chimbal = (t, v = .05) => barulho(t, 7500, 'highpass', v, .05);
+const caixa = t => barulho(t, 1800, 'bandpass', .35, .16);
+function bumbo(t, v = .4) {
+ const o = ctx.createOscillator(), g = ctx.createGain();
+ o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .13);
+ g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+ o.connect(g); g.connect(musG); o.start(t); o.stop(t + .2);
+}
+/* 1. Agente secreto: baixo misterioso, linha que desce devagar e batida de suspense */
+const ESP_B = [40,40,47,40,50,40,48,47];
+const ESP_M = [[71,0,0,70,0,0,69,0],[67,0,0,66,0,0,64,0],[76,0,0,75,0,0,74,0],[0,0,0,0,0,0,0,0]];
+function espiao(i, t) {
+ const b = i % 8, comp = Math.floor(i / 8) % 4;
+ nota(hz(ESP_B[b] + (comp === 2 ? 5 : 0)), t, .16, 'sawtooth', .07, musG);
+ nota(hz(ESP_B[b] + (comp === 2 ? 5 : 0)), t, .18, 'triangle', .2, musG);
+ chimbal(t, b % 2 ? .03 : .05);
+ if (b === 0 || b === 3 || b === 6) bumbo(t, .3);
+ if (b === 4) caixa(t);
+ const m = ESP_M[comp][b];
+ if (m) nota(hz(m), t, .45, 'square', .045, musG);
+ if (comp === 3 && (b === 0 || b === 3)) [64,67,71].forEach(n => nota(hz(n), t, .22, 'square', .03, musG));
+ if (comp === 3 && b === 6) [63,66,70].forEach(n => nota(hz(n), t, .3, 'square', .03, musG));
+}
+/* 2. Balada eletrônica: batida dançante, baixo pulando e melodia saltitante */
+const BAL_R = [45,41,48,43];
+const BAL_L = [
+ [69,0,81,0,79,76,0,72,74,0,74,76,0,72,69,0],
+ [65,0,77,0,76,72,0,69,72,0,72,74,0,72,69,0],
+ [72,0,84,0,83,79,0,76,79,0,79,81,0,79,76,0],
+ [67,0,79,0,77,74,0,71,74,0,76,77,0,74,71,0]];
+function balada(i, t) {
+ const b = i % 16, comp = Math.floor(i / 16) % 4, r = BAL_R[comp];
+ if (b % 4 === 0) bumbo(t, .45);
+ if (b % 4 === 2) chimbal(t, .07);
+ if (b === 4 || b === 12) barulho(t, 1200, 'bandpass', .3, .12);
+ if (b % 2 === 0) nota(hz(r + (b % 4 === 0 ? 0 : 12)), t, .11, 'sawtooth', .09, musG);
+ const m = BAL_L[comp][b];
+ if (m) { nota(hz(m), t, .12, 'square', .04, musG); nota(hz(m + 12), t, .08, 'triangle', .02, musG); }
+}
+/* 3. Festa: a música alegre da primeira versão */
+const FES_M = [72,76,79,76,77,76,74,72,69,72,76,72,74,72,71,69,65,69,72,74,76,74,72,69,67,71,74,77,76,74,71,0,
+               72,79,76,79,77,74,72,74,69,76,72,76,74,71,69,72,65,72,69,72,74,77,76,74,67,74,71,74,72,0,67,0];
+const FES_B = [48,45,41,43], FES_A = [[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+function festa(i, t) {
+ const comp = Math.floor(i / 8) % 4, b = i % 8, m = FES_M[i % 64];
+ if (m) nota(hz(m), t, .22, 'square', .045, musG);
+ if (b % 2 === 0) nota(hz(FES_B[comp]), t, .3, 'triangle', .22, musG);
+ if (b === 2 || b === 6) FES_A[comp].forEach(n => nota(hz(n), t, .14, 'triangle', .035, musG));
+ if (b % 4 === 0) bumbo(t, .35);
+ if (b % 2 === 1) chimbal(t);
+}
+const MOTOR = [{f:espiao, d:.19, n:32}, {f:balada, d:.117, n:64}, {f:festa, d:.21, n:64}];
+function ligarMusica() {
+ if (seq || trilha > 2 || !audio()) return;
+ prox = ctx.currentTime + .1; passo = 0;
+ seq = setInterval(() => {
+  const m = MOTOR[trilha];
+  while (prox < ctx.currentTime + .15) { m.f(passo, prox); passo = (passo + 1) % m.n; prox += m.d; }
+ }, 25);
+}
+function desligarMusica() { clearInterval(seq); seq = null; }
+function botaoMusica() {
+ $('bMus').classList.toggle('off', trilha > 2);
+ $('bMus').textContent = trilha > 2 ? '🔇 Música: desligada' : `🎵 ${TRILHAS[trilha]}`;
+}
+function abaixa(sim) { if (musG) musG.gain.setTargetAtTime(sim ? .28 : .55, ctx.currentTime, .2); }
+function somAcerto() { if (!audio()) return; const t = ctx.currentTime; [72,76,79,84].forEach((m, i) => nota(hz(m), t + i * .09, .3, 'square', .09)); }
+function somErro() { if (!audio()) return; const t = ctx.currentTime; [55,50].forEach((m, i) => nota(hz(m), t + i * .22, .35, 'sawtooth', .07)); }
+function tique() { if (audio()) nota(1320, ctx.currentTime, .06, 'square', .05); }
+function bip() { if (!audio()) return; const t = ctx.currentTime; [0,.25,.5].forEach(d => nota(880, t + d, .18, 'square', .08)); }
+
+/* jogadas */
+function abrirCarta(i) {
+ salvar();
+ S.monte = S.monte.filter(x => x !== i);
+ S.carta = i; S.etapa = 'pergunta'; S.ordem = misturar([0,1,2,3]); S.erradas = []; S.ladrao = -1; S.ganhou = -1; S.tempoAcabou = false;
+ desenhar(); iniciaTempo(30); abaixa(true);
+}
+function responder(o) {
+ salvar(); paraTempo();
+ const p = Q[S.carta][1];
+ if (S.etapa === 'pergunta') {
+  if (o === 0) { S.times[S.vez].pts += p; S.ganhou = S.vez; S.etapa = 'certo'; somAcerto(); }
+  else { S.erradas.push(o); S.etapa = S.times.length > 1 ? 'roubar' : 'revela'; somErro(); }
+ } else if (S.etapa === 'roubo') {
+  if (o === 0) { S.times[S.ladrao].pts += 1; S.ganhou = S.ladrao; S.etapa = 'certo'; somAcerto(); }
+  else { S.erradas.push(o); S.etapa = 'revela'; somErro(); }
+ }
+ desenhar();
+}
+function proximo() {
+ salvar(); paraTempo(); abaixa(false);
+ S.lidas++; S.carta = null; S.etapa = '';
+ S.vez = (S.vez + 1) % S.times.length;
+ if (!S.monte.length) S.fase = 'fim';
+ desenhar();
+}
+
+document.addEventListener('click', e => {
+ const b = e.target.closest('button'); if (!b) return;
+ if (b.id === 'bMus') {
+  trilha = (trilha + 1) % 4; try { localStorage.setItem('desafioTrilha', trilha); } catch (x) {}
+  desligarMusica(); botaoMusica(); ligarMusica(); return;
+ }
+ ligarMusica();
+ if (b.dataset.n) { S.n = +b.dataset.n; abre(); return; }
+ if (b.dataset.k) { const op = S.monte.filter(i => Q[i][0] === b.dataset.k); if (op.length) abrirCarta(op[0]); return; }
+ if (b.dataset.o !== undefined) { responder(+b.dataset.o); return; }
+ if (b.dataset.r !== undefined) {
+  salvar(); const r = +b.dataset.r;
+  if (r < 0) { S.etapa = 'revela'; desenhar(); }
+  else { S.ladrao = r; S.etapa = 'roubo'; desenhar(); iniciaTempo(20); }
+  return;
+ }
+ switch (b.id) {
+  case 'bComeca':
+   S.times = Array.from({length:S.n}, (_, i) => ({nome:(S.nomes[i] || '').trim() || PADRAO[i], pts:0}));
+   S.monte = misturar(Q.map((_, i) => i)); S.vez = 0; S.carta = null; S.lidas = 0; S.fase = 'jogo';
+   hist = []; desenhar(); break;
+  case 'bSorte': if (S.monte.length) abrirCarta(S.monte[0]); break;
+  case 'bProx': proximo(); break;
+  case 'relogio': tik ? paraTempo() : rodaTempo(); break;
+  case 'bDesf': if (hist.length) { S = JSON.parse(hist.pop()); paraTempo(); desenhar(); if (S.etapa === 'pergunta' || S.etapa === 'roubo') iniciaTempo(S.etapa === 'roubo' ? 20 : 30); } break;
+  case 'bFim': salvar(); paraTempo(); S.fase = 'fim'; desenhar(); break;
+  case 'bNovo': { const n = S.n, nomes = S.nomes; S = novo(); S.n = n; S.nomes = nomes; hist = []; desenhar(); } break;
+ }
+});
+document.addEventListener('input', e => { if (e.target.dataset.i !== undefined) S.nomes[+e.target.dataset.i] = e.target.value; });
+
+const start = d => { S = d && d.fase && Array.isArray(d.ordem) ? d : novo(); desenhar(); mostraTempo(); botaoMusica(); };
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
