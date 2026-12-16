@@ -23,6 +23,7 @@ header h1{margin:0;font:400 clamp(26px,4vw,38px)/1.05 'Lilita One',sans-serif;co
 header small{font-weight:800;color:#d9cfee}
 header nav{display:flex;gap:8px;flex-wrap:wrap}
 header nav button{min-height:44px;padding:6px 14px;font-size:15px;box-shadow:0 3px 0 #000}
+#bMus{background:var(--ouro)}#bMus[aria-pressed=false]{background:#fff}
 main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
 .painel{background:#fff;border:4px solid var(--tinta);border-radius:26px;box-shadow:0 8px 0 var(--tinta);padding:clamp(16px,3vw,32px)}
 /* abertura */
@@ -88,9 +89,12 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
 <body>
 <header>
  <div><h1>Desafio das Histórias</h1><small>Revisão de Língua Portuguesa – 5º ano – Capítulo 1</small></div>
- <nav id="menu" hidden>
-  <button id="bDesf" type="button">↶ Desfazer</button>
-  <button id="bFim" type="button">Encerrar jogo</button>
+ <nav>
+  <button id="bMus" type="button" aria-pressed="true">🎵 Música: ligada</button>
+  <span id="menu" hidden style="display:contents">
+   <button id="bDesf" type="button">↶ Desfazer</button>
+   <button id="bFim" type="button">Encerrar jogo</button>
+  </span>
  </nav>
 </header>
 
@@ -302,21 +306,75 @@ function rodaTempo() {
  if (tik || tempo <= 0) return;
  tik = setInterval(() => { tempo--; mostraTempo(); if (tempo <= 0) { paraTempo(); bip(); } }, 1000);
 }
-let ctx;
-function bip() {
- try { ctx = ctx || new AudioContext(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = .15; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .5); } catch (e) {}
+/* som: música de fundo original, feita pelo próprio navegador */
+let ctx, mest, musGanho, musOn = true, prox = 0, passo = 0, seq = null;
+try { musOn = localStorage.getItem('desafioMusica') !== 'off'; } catch (e) {}
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+const MEL = [72,76,79,76,77,76,74,72, 69,72,76,72,74,72,71,69, 65,69,72,74,76,74,72,69, 67,71,74,77,76,74,71,null,
+             72,79,76,79,77,74,72,74, 69,76,72,76,74,71,69,72, 65,72,69,72,74,77,76,74, 67,74,71,74,72,null,67,null];
+const BAIXO = [48,45,41,43];
+const ACORDE = [[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+function audio() {
+ if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+ try {
+  ctx = new AudioContext(); mest = ctx.createGain(); mest.gain.value = .9; mest.connect(ctx.destination);
+  musGanho = ctx.createGain(); musGanho.gain.value = .55; musGanho.connect(mest);
+  return true;
+ } catch (e) { return false; }
 }
+function nota(f, t, dur, tipo, vol, destino) {
+ const o = ctx.createOscillator(), g = ctx.createGain();
+ o.type = tipo; o.frequency.value = f;
+ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+ o.connect(g); g.connect(destino || mest); o.start(t); o.stop(t + dur + .02);
+}
+let ruido;
+function chimbal(t) {
+ if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * .05, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+ s.buffer = ruido; f.type = 'highpass'; f.frequency.value = 7000; g.gain.value = .05;
+ s.connect(f); f.connect(g); g.connect(musGanho); s.start(t);
+}
+function bumbo(t) {
+ const o = ctx.createOscillator(), g = ctx.createGain();
+ o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+ g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .15);
+ o.connect(g); g.connect(musGanho); o.start(t); o.stop(t + .16);
+}
+function tocarPasso(i, t) {
+ const comp = Math.floor(i / 8) % 4, b = i % 8;
+ const m = MEL[i % MEL.length];
+ if (m) nota(hz(m), t, .22, 'square', .045, musGanho);
+ if (b % 2 === 0) nota(hz(BAIXO[comp]), t, .3, 'triangle', .22, musGanho);
+ if (b === 2 || b === 6) ACORDE[comp].forEach(n => nota(hz(n), t, .14, 'triangle', .035, musGanho));
+ if (b % 4 === 0) bumbo(t);
+ if (b % 2 === 1) chimbal(t);
+}
+function ligarMusica() {
+ if (seq || !audio()) return;
+ prox = ctx.currentTime + .1;
+ seq = setInterval(() => { while (prox < ctx.currentTime + .15) { tocarPasso(passo, prox); passo = (passo + 1) % 64; prox += .21; } }, 30);
+}
+function desligarMusica() { clearInterval(seq); seq = null; }
+function botaoMusica() {
+ $('bMus').setAttribute('aria-pressed', musOn);
+ $('bMus').textContent = musOn ? '🎵 Música: ligada' : '🔇 Música: desligada';
+}
+function abaixa(sim) { if (musGanho) musGanho.gain.setTargetAtTime(sim ? .25 : .55, ctx.currentTime, .2); }
+function somAcerto() { if (!audio()) return; const t = ctx.currentTime; [72,76,79,84].forEach((m, i) => nota(hz(m), t + i * .09, .3, 'square', .09)); }
+function somErro() { if (!audio()) return; const t = ctx.currentTime; [55,50].forEach((m, i) => nota(hz(m), t + i * .22, .35, 'sawtooth', .07)); }
+function bip() { if (!audio()) return; const t = ctx.currentTime; [0,.25,.5].forEach(d => nota(880, t + d, .18, 'square', .08)); }
 
 function abrirCarta(i) {
  salvar();
  S.monte = S.monte.filter(x => x !== i);
  S.carta = i; S.etapa = 'pergunta';
- desenhar(); zeraTempo(); rodaTempo();
- try { ctx = ctx || new AudioContext(); } catch (e) {}
+ desenhar(); zeraTempo(); rodaTempo(); abaixa(true);
 }
 function proximo(pontos, quem) {
  salvar();
- if (quem >= 0) S.times[quem].pts += pontos;
+ if (quem >= 0) { S.times[quem].pts += pontos; somAcerto(); }
+ abaixa(false);
  S.lidas++;
  S.carta = null; S.etapa = '';
  S.vez = (S.vez + 1) % S.times.length;
@@ -327,6 +385,11 @@ function proximo(pontos, quem) {
 
 document.addEventListener('click', e => {
  const b = e.target.closest('button'); if (!b) return;
+ if (b.id === 'bMus') {
+  musOn = !musOn; try { localStorage.setItem('desafioMusica', musOn ? 'on' : 'off'); } catch (x) {}
+  botaoMusica(); musOn ? ligarMusica() : desligarMusica(); return;
+ }
+ if (musOn) ligarMusica();
  if (b.dataset.n) { S.n = +b.dataset.n; abre(); return; }
  if (b.dataset.k) { const op = S.monte.filter(i => Q[i][0] === b.dataset.k); if (op.length) abrirCarta(op[0]); return; }
  if (b.dataset.r !== undefined) { proximo(1, +b.dataset.r); return; }
@@ -340,7 +403,7 @@ document.addEventListener('click', e => {
   case 'bMostra': salvar(); S.etapa = 'resposta'; paraTempo(); desenhar(); break;
   case 'relogio': tik ? paraTempo() : rodaTempo(); break;
   case 'bOk': proximo(Q[S.carta][1], S.vez); break;
-  case 'bErrou': salvar(); S.etapa = 'roubo'; desenhar(); break;
+  case 'bErrou': salvar(); S.etapa = 'roubo'; somErro(); desenhar(); break;
   case 'bDesf': if (hist.length) { S = JSON.parse(hist.pop()); paraTempo(); desenhar(); if (S.carta !== null) { tempo = 30; mostraTempo(); } } break;
   case 'bFim': salvar(); paraTempo(); S.fase = 'fim'; desenhar(); break;
   case 'bNovo': { const n = S.n, nomes = S.nomes; S = novo(); S.n = n; S.nomes = nomes; hist = []; desenhar(); } break;
@@ -348,7 +411,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.dataset.i !== undefined) S.nomes[+e.target.dataset.i] = e.target.value; });
 
-const start = d => { S = d && d.fase ? d : novo(); desenhar(); mostraTempo(); };
+const start = d => { S = d && d.fase ? d : novo(); desenhar(); mostraTempo(); botaoMusica(); };
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
