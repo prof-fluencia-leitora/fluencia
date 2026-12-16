@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Desafio das Histórias</title>
-<meta name="claude:search" content="Jogo de perguntas e respostas online para revisar Língua Portuguesa do 5º ano em sala, com 2 a 4 times. Os times escolhem cartas de quatro cores (histórias, falas dos personagens, sujeito e verbo, letra S), respondem em 30 segundos e somam pontos num placar. Visual de festa, com raios coloridos e um livro mascote, parecido com um quiz de programa de TV.">
+<meta name="claude:search" content="Jogo online de múltipla escolha para revisar Língua Portuguesa do 5º ano em sala, com 2 a 4 times. Cada time escolhe uma carta de quatro cores (histórias, falas dos personagens, sujeito e verbo, letra S), marca uma das quatro alternativas em 30 segundos e soma pontos, com chance de roubo. Visual de festa com raios coloridos, livro mascote e trilhas de música eletrônica e de agente secreto, como um quiz de programa de TV.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--roxo:#6A2FE0;--rosa:#FF3D7F;--ouro:#FFD23F;--tinta:#2A1B3D;--papel:#fff}
+:root{color-scheme:light;--roxo:#6A2FE0;--rosa:#FF3D7F;--ouro:#FFD23F;--tinta:#2A1B3D;--verde:#00B862}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--tinta);font:17px/1.45 Nunito,'Segoe UI',sans-serif;overflow-x:clip;
@@ -16,17 +16,16 @@ body{margin:0;color:var(--tinta);font:17px/1.45 Nunito,'Segoe UI',sans-serif;ove
 button{font:inherit;cursor:pointer;border:3px solid var(--tinta);border-radius:16px;min-height:48px;padding:8px 18px;font-weight:900;color:var(--tinta);background:#fff;box-shadow:0 4px 0 var(--tinta);transition:transform .08s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
 button:focus-visible,input:focus-visible{outline:4px solid var(--ouro);outline-offset:3px}
-button:disabled{opacity:.45;cursor:default;transform:none}
+button:disabled{cursor:default;transform:none}
 input{font:inherit;font-size:17px;font-weight:800;border:3px solid var(--tinta);border-radius:12px;padding:8px 12px;width:100%;color:var(--tinta);background:#fff}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--tinta);color:#fff}
 header h1{margin:0;font:400 clamp(26px,4vw,38px)/1.05 'Lilita One',sans-serif;color:var(--ouro);letter-spacing:.5px}
 header small{font-weight:800;color:#d9cfee}
 header nav{display:flex;gap:8px;flex-wrap:wrap}
 header nav button{min-height:44px;padding:6px 14px;font-size:15px;box-shadow:0 3px 0 #000}
-#bMus{background:var(--ouro)}#bMus[aria-pressed=false]{background:#fff}
+#bMus{background:var(--ouro)}#bMus.off{background:#fff}
 main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
 .painel{background:#fff;border:4px solid var(--tinta);border-radius:26px;box-shadow:0 8px 0 var(--tinta);padding:clamp(16px,3vw,32px)}
-/* abertura */
 .abre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
 .abre h2{font:400 clamp(34px,6vw,58px)/1.02 'Lilita One',sans-serif;margin:0 0 10px;color:var(--roxo)}
 .abre p{margin:0 0 14px}
@@ -40,39 +39,45 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
 .regras{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding:0;list-style:none}
 .regras li{flex:1 1 180px;background:#F3EDFF;border:3px solid var(--tinta);border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px}
 .regras b{display:block;font:400 19px 'Lilita One',sans-serif;color:var(--roxo)}
-/* placar */
 .placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .time{background:#fff;border:4px solid var(--tinta);border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 var(--tinta)}
 .time .n{flex:1;font-weight:900;line-height:1.15}
 .time .p{font:400 34px/1 'Lilita One',sans-serif}
 .time.vez{background:var(--ouro);transform:translateY(-4px)}
 .time.vez .n:after{content:'É a vez!';display:block;font-size:13px;font-weight:900}
-/* escolha */
 .vezde{font:400 clamp(26px,4.5vw,42px)/1.05 'Lilita One',sans-serif;margin:0 0 6px;text-align:center}
 .dica{text-align:center;margin:0 0 18px;font-weight:700}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .cat{min-height:150px;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:19px;padding:14px;text-align:center}
+.cat:disabled{opacity:.4}
 .cat svg{width:54px;height:54px}
 .cat small{font-weight:800;font-size:14px;background:rgba(0,0,0,.22);border-radius:10px;padding:2px 10px}
 .sorte{display:block;margin:16px auto 0;background:var(--ouro)}
-/* carta */
-.carta{max-width:860px;margin:0 auto;background:#fff;border:5px solid var(--tinta);border-radius:30px;box-shadow:0 10px 0 var(--tinta);overflow:hidden}
+.carta{max-width:900px;margin:0 auto;background:#fff;border:5px solid var(--tinta);border-radius:30px;box-shadow:0 10px 0 var(--tinta);overflow:hidden}
 .ctopo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;color:#fff;font-weight:900;font-size:19px;border-bottom:5px solid var(--tinta);flex-wrap:wrap}
 .ctopo span{display:flex;align-items:center;gap:8px}
 .ctopo svg{width:30px;height:30px}
 .pts{background:var(--ouro);color:var(--tinta);border:3px solid var(--tinta);border-radius:12px;padding:2px 12px;font-size:16px}
-.cmeio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:clamp(18px,3vw,34px)}
-.perg{font:900 clamp(24px,3.6vw,38px)/1.2 Nunito,sans-serif;margin:0}
-.relogio{width:120px;height:120px;position:relative;flex:none}
+.cmeio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:clamp(16px,3vw,28px) clamp(18px,3vw,34px)}
+.quem{display:inline-block;font-weight:900;font-size:16px;color:#fff;border:3px solid var(--tinta);border-radius:12px;padding:2px 12px;margin-bottom:8px}
+.perg{font:900 clamp(23px,3.3vw,35px)/1.2 Nunito,sans-serif;margin:0}
+.relogio{width:110px;height:110px;position:relative;flex:none;padding:0;border:0;box-shadow:none;background:none;min-height:0}
 .relogio svg{width:100%;height:100%;transform:rotate(-90deg)}
-.relogio b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 40px 'Lilita One',sans-serif}
-.relogio.fim b{font-size:17px;text-align:center;line-height:1.05;color:var(--rosa)}
-.resp{margin:0 clamp(18px,3vw,34px) 18px;background:var(--tinta);color:#fff;border-radius:18px;padding:14px 18px;font-size:clamp(20px,2.6vw,27px);font-weight:900}
-.resp i{display:block;font-style:normal;font:400 16px 'Lilita One',sans-serif;color:var(--ouro);letter-spacing:.5px}
+.relogio b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 38px 'Lilita One',sans-serif}
+.relogio.fim b{font-size:16px;text-align:center;line-height:1.05;color:var(--rosa)}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 clamp(18px,3vw,34px) 18px}
+.op{display:flex;align-items:center;gap:12px;text-align:left;min-height:66px;font-size:clamp(18px,2.2vw,23px);font-weight:800;background:#F6F2FF;line-height:1.2}
+.op .l{width:40px;height:40px;border-radius:50%;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font:400 21px 'Lilita One',sans-serif}
+.op:not(:disabled):hover{background:#FFF3C2}
+.op.certa{background:var(--verde);color:#fff}
+.op.certa .l{background:#fff;color:var(--verde)}
+.op.errada{background:#FFD6E3;color:#8a2045;text-decoration:line-through}
+.op.apagada{opacity:.55}
+.aviso{margin:0 clamp(18px,3vw,34px) 14px;border:3px solid var(--tinta);border-radius:16px;padding:12px 16px;font-weight:900;font-size:clamp(18px,2.3vw,23px);text-align:center}
+.aviso.bom{background:#DFFBEA}.aviso.mau{background:#FFE3EC}
+.aviso small{display:block;font-weight:700;font-size:17px;margin-top:4px}
 .acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:0 20px 24px}
-.ok{background:#00C46A;color:#fff}.errou{background:var(--rosa);color:#fff}.mostra{background:var(--ouro);font-size:20px}
-.roubo{text-align:center;font-weight:900;font-size:19px;margin:0 0 10px}
-/* fim */
+.prox{background:var(--ouro);font-size:20px}
 .fim h2{font:400 clamp(34px,6vw,56px)/1.05 'Lilita One',sans-serif;text-align:center;margin:0 0 4px;color:var(--roxo)}
 .fim p{text-align:center;margin:0 0 20px;font-weight:800}
 .barras{display:grid;gap:12px}
@@ -82,7 +87,7 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
 .barra b{font:400 30px 'Lilita One',sans-serif;text-align:right}
 .rodape{color:#fff;text-align:center;font-weight:700;font-size:14px;margin-top:22px;opacity:.92}
 [hidden]{display:none!important}
-@media(max-width:760px){.abre{grid-template-columns:1fr}.mascote{max-width:260px}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cmeio{grid-template-columns:1fr}.relogio{margin:auto;width:100px;height:100px}.nomes{grid-template-columns:1fr}}
+@media(max-width:760px){.abre{grid-template-columns:1fr}.mascote{max-width:260px}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cmeio{grid-template-columns:1fr}.relogio{margin:auto;width:92px;height:92px}.nomes{grid-template-columns:1fr}.ops{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -90,11 +95,9 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
 <header>
  <div><h1>Desafio das Histórias</h1><small>Revisão de Língua Portuguesa – 5º ano – Capítulo 1</small></div>
  <nav>
-  <button id="bMus" type="button" aria-pressed="true">🎵 Música: ligada</button>
-  <span id="menu" hidden style="display:contents">
-   <button id="bDesf" type="button">↶ Desfazer</button>
-   <button id="bFim" type="button">Encerrar jogo</button>
-  </span>
+  <button id="bMus" type="button" aria-label="Trocar ou desligar a música">🎵 Música</button>
+  <button id="bDesf" type="button" hidden>↶ Desfazer</button>
+  <button id="bFim" type="button" hidden>Encerrar jogo</button>
  </nav>
 </header>
 
@@ -102,7 +105,7 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
  <section id="telaAbre" class="painel abre">
   <div>
    <h2>Quem sabe mais sobre histórias?</h2>
-   <p>São 54 perguntas sobre o Capítulo 1: contos e narrativas, falas dos personagens, sujeito e verbo e os sons da letra S. Projete na sala e jogue em times!</p>
+   <p>São 54 perguntas sobre o Capítulo 1, cada uma com 4 alternativas: contos e narrativas, falas dos personagens, sujeito e verbo e os sons da letra S. Projete na sala e jogue em times!</p>
    <b>Quantos times?</b>
    <div class="qtd" id="qtd"></div>
    <div class="nomes" id="nomes"></div>
@@ -125,9 +128,9 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
   </svg>
   <ul class="regras" style="grid-column:1/-1">
    <li><b>1. Escolha a cor</b>O time da vez escolhe uma das 4 cores de carta.</li>
-   <li><b>2. Responda</b>O time tem 30 segundos para combinar e responder em voz alta.</li>
+   <li><b>2. Marque</b>O time tem 30 segundos para combinar e clicar na alternativa certa.</li>
    <li><b>3. Pontue</b>Carta ★ vale 1 ponto, carta ★★ vale 2 pontos.</li>
-   <li><b>4. Roubo!</b>Se o time errar, outro time pode roubar e ganha 1 ponto.</li>
+   <li><b>4. Roubo!</b>Errou? Outro time tenta as alternativas que sobraram e ganha 1 ponto.</li>
   </ul>
  </section>
 
@@ -143,16 +146,15 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
    <div class="carta">
     <div class="ctopo" id="ctopo"></div>
     <div class="cmeio">
-     <p class="perg" id="perg"></p>
-     <button class="relogio" id="relogio" type="button" aria-label="Iniciar ou pausar o tempo" style="padding:0;border:0;box-shadow:none;background:none;min-height:0">
+     <div><span class="quem" id="quem"></span><p class="perg" id="perg"></p></div>
+     <button class="relogio" id="relogio" type="button" aria-label="Pausar ou continuar o tempo">
       <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#F3EDFF" stroke="#2A1B3D" stroke-width="6"/><circle id="arco" cx="60" cy="60" r="52" fill="none" stroke="#FF3D7F" stroke-width="10" stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round"/></svg>
       <b id="seg">30</b>
      </button>
     </div>
-    <div class="resp" id="resp" hidden></div>
-    <div id="etPerg" class="acoes"><button class="mostra" id="bMostra" type="button">Mostrar resposta 👀</button></div>
-    <div id="etResp" class="acoes" hidden><button class="ok" id="bOk" type="button">✔ Acertou</button><button class="errou" id="bErrou" type="button">✘ Errou</button></div>
-    <div id="etRoubo" hidden><p class="roubo">Algum time roubou e acertou? (+1 ponto)</p><div class="acoes" id="roubos"></div></div>
+    <div class="ops" id="ops"></div>
+    <div id="aviso" class="aviso" hidden></div>
+    <div class="acoes" id="acoes"></div>
    </div>
   </div>
  </section>
@@ -163,7 +165,7 @@ main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
   <div class="barras" id="barras"></div>
   <div class="acoes" style="margin-top:22px"><button class="grande" id="bNovo" type="button">Jogar de novo ↻</button></div>
  </section>
- <p class="rodape">Conteúdos do Capítulo 1 – “O fantástico mundo das histórias” (Coleção AZ, 5º ano, Volume A, p. 18-43). Perguntas originais para revisão em sala.</p>
+ <p class="rodape">Conteúdos do Capítulo 1 – “O fantástico mundo das histórias” (Coleção AZ, 5º ano, Volume A, p. 18-43). Perguntas e músicas originais para revisão em sala.</p>
 </main>
 
 <script>
@@ -174,78 +176,80 @@ const CAT = {
  V:{nome:'Sujeito e verbo', cor:'#1E7FE0', ic:'<rect x="3" y="16" width="24" height="22" rx="9" fill="#fff" stroke="#2A1B3D" stroke-width="3.5"/><rect x="29" y="16" width="24" height="22" rx="9" fill="#FFD23F" stroke="#2A1B3D" stroke-width="3.5"/><path d="M20 27 H36" stroke="#2A1B3D" stroke-width="4" stroke-linecap="round"/>'},
  S:{nome:'Letra S', cor:'#00A862', ic:'<circle cx="28" cy="28" r="24" fill="#fff" stroke="#2A1B3D" stroke-width="3.5"/><text x="28" y="41" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="36" fill="#00A862">S</text>'}
 };
+/* [cor, pontos, pergunta, alternativa certa, [3 erradas], explicação] */
 const Q = [
-['H',1,'Como se chama quem conta a história?','O narrador.'],
-['H',1,'Que nome damos às pessoas ou aos bichos que vivem a história?','Personagens.'],
-['H',1,'O conto é uma narrativa longa ou curta?','Curta.'],
-['H',1,'O que é o espaço de uma história?','O lugar onde ela acontece.'],
-['H',1,'Como se chama a parte final, em que o problema se resolve?','Desfecho (ou final).'],
-['H',1,'Fábula e conto são narrativas. O que a fábula costuma ter no final?','Uma moral (um ensinamento).'],
-['H',1,'O que é um miniconto?','Uma história bem curtinha, contada com poucas palavras.'],
-['H',2,'Diga 3 elementos que toda narrativa tem.','Ex.: narrador, personagens, tempo, espaço, enredo.'],
-['H',2,'O narrador diz: “Eu corri até a porta.” Ele participa da história?','Sim. É narrador personagem (1ª pessoa).'],
-['H',2,'O narrador diz: “Ela correu até a porta.” Em que pessoa a história é contada?','Em 3ª pessoa (narrador observador).'],
-['H',2,'Em que parte da história aparece o problema (o conflito)?','No desenvolvimento (no meio da história).'],
-['H',1,'“Certo dia...”, “Naquela noite...”: essas expressões indicam o quê?','O tempo da história.'],
-['H',2,'Dê uma dica para ler um conto em voz alta e prender quem ouve.','Ex.: ler com ritmo, fazer pausas, mudar a voz nas falas.'],
-['H',2,'Comece uma história em uma frase, usando “Certo dia...”.','Resposta livre: a turma decide se vale!'],
-['F',1,'Que sinal aparece antes da fala do personagem no discurso direto?','O travessão ( — ).'],
-['F',1,'“— Vamos brincar! — disse Lia.” Qual é o verbo declarativo?','disse'],
-['F',1,'Diga 3 verbos declarativos.','Ex.: disse, perguntou, respondeu, gritou, falou.'],
-['F',1,'“— Que horas são? — ______ o menino.” Perguntou ou respondeu?','perguntou'],
-['F',1,'Direto ou indireto? “Ana disse que estava com fome.”','Discurso indireto.'],
-['F',1,'Direto ou indireto? “— Estou com fome! — disse Ana.”','Discurso direto.'],
-['F',1,'Qual verbo mostra que o personagem falou bem alto: cochichou ou gritou?','gritou'],
-['F',1,'Qual verbo mostra que o personagem falou baixinho?','Ex.: cochichou, sussurrou.'],
-['F',2,'Passe para o indireto: “— Eu gosto de ler — disse Pedro.”','Pedro disse que gostava de ler.'],
-['F',2,'Passe para o direto: “A mãe pediu que eu fechasse a porta.”','— Feche a porta — pediu a mãe.'],
-['F',2,'No discurso indireto, quem conta o que o personagem falou?','O narrador, com as palavras dele.'],
-['F',1,'Além do travessão, que sinal também pode marcar a fala de um personagem?','As aspas ( “ ” ).'],
-['F',2,'“— Não fui eu! — ______ o gato.” Complete com um verbo declarativo.','Ex.: negou, respondeu, disse, reclamou.'],
-['F',1,'Leia como quem GRITA: “— Socorro, tem um sapo na sala!”','A turma decide se caprichou!'],
-['V',1,'Qual é o sujeito? “As crianças brincaram no pátio.”','As crianças.'],
-['V',1,'Qual é o sujeito? “O cachorro latiu a noite toda.”','O cachorro.'],
-['V',1,'Que pergunta fazemos ao verbo para achar o sujeito?','Quem? (ou O quê?)'],
-['V',1,'Complete: “Os meninos ______ futebol.” (jogou / jogaram)','jogaram'],
-['V',1,'Complete: “A menina ______ um livro.” (leu / leram)','leu'],
-['V',2,'Corrija: “Os pássaros voou para o ninho.”','Os pássaros voaram para o ninho.'],
-['V',2,'Corrija: “Nós vai ao parque amanhã.”','Nós vamos ao parque amanhã.'],
-['V',1,'Quem fez as pazes? “O gato e o rato fizeram as pazes.”','O gato e o rato.'],
-['V',2,'“Pedro e Lia chegaram cedo.” Por que o verbo está no plural?','Porque o sujeito tem duas pessoas: Pedro e Lia.'],
-['V',2,'Por que dizemos “eles correram” e não “eles correu”?','Porque o verbo concorda com o sujeito (plural).'],
-['V',2,'Passe para o plural: “O aluno estudou muito.”','Os alunos estudaram muito.'],
-['V',2,'Qual é o sujeito? “Chegaram os convidados da festa.”','Os convidados da festa.'],
-['V',1,'Complete: “Eu ______ cedo.” (acordei / acordamos)','acordei'],
-['S',1,'Som de S ou de Z?  CASA','Som de Z.'],
-['S',1,'Som de S ou de Z?  SAPATO','Som de S.'],
-['S',1,'Som de S ou de Z?  PASSARINHO','Som de S.'],
-['S',1,'S ou SS?  PÁ__ARO','SS: pássaro.'],
-['S',1,'S ou SS?  ME__A','S: mesa.'],
-['S',1,'S ou SS?  A__ADO (feito no forno)','SS: assado.'],
-['S',1,'S ou SS?  RO__A (uma flor)','S: rosa.'],
-['S',1,'Diga uma palavra que comece com S.','Ex.: sapo, sol, sino, sala.'],
-['S',2,'Por que a palavra “casa” tem som de Z?','Porque o S está sozinho entre duas vogais.'],
-['S',2,'Entre duas vogais, como escrevemos para ter som de S?','Com SS (ex.: osso, massa).'],
-['S',2,'Diga 2 palavras com SS.','Ex.: osso, massa, passeio, tosse.'],
-['S',2,'Coloque mais um S e mude a palavra: ASA → ?','ASSA (a mamãe assa o bolo).'],
-['S',2,'Som de S ou de Z?  TRÂNSITO','Som de Z.']
+['H',1,'Como se chama quem conta a história?','O narrador',['O leitor','O ilustrador','O personagem secundário'],'Quem conta a história é o narrador.'],
+['H',1,'Que nome damos às pessoas ou aos bichos que vivem a história?','Personagens',['Narradores','Leitores','Autores'],'Quem vive a história são os personagens.'],
+['H',1,'O conto é uma narrativa...','curta',['muito longa, com vários capítulos','sem nenhum personagem','escrita só em versos e rimas'],'O conto é uma narrativa curta.'],
+['H',1,'O que é o espaço de uma história?','O lugar onde ela acontece',['O tempo em que ela acontece','O espaço em branco entre as palavras','O nome de quem escreveu'],'Espaço é o lugar onde a história acontece.'],
+['H',1,'Como se chama a parte final, em que o problema se resolve?','Desfecho',['Apresentação','Conflito','Título'],'A parte final é o desfecho.'],
+['H',1,'Fábula e conto são narrativas. O que a fábula costuma ter no final?','Uma moral (um ensinamento)',['Uma receita','Uma lista de personagens','Um mapa do lugar'],'A fábula termina com uma moral.'],
+['H',1,'O que é um miniconto?','Uma história bem curtinha, com poucas palavras',['Um conto escrito com letra pequena','Um livro com muitas páginas','Um poema cheio de rimas'],'Miniconto é uma história muito curta.'],
+['H',2,'Qual alternativa traz só elementos da narrativa?','Narrador, personagens, tempo e espaço',['Rima, verso e estrofe','Título, preço e capa','Manchete, data e jornal'],'Toda narrativa tem narrador, personagens, tempo, espaço e enredo.'],
+['H',2,'O narrador diz: “Eu corri até a porta.” Que tipo de narrador é esse?','Narrador personagem (1ª pessoa)',['Narrador observador (3ª pessoa)','Não existe narrador','É um verbo declarativo'],'Ele diz “eu”: participa da história, em 1ª pessoa.'],
+['H',2,'O narrador diz: “Ela correu até a porta.” Em que pessoa a história é contada?','3ª pessoa',['1ª pessoa','2ª pessoa','Nenhuma pessoa'],'Ele conta o que “ela” fez: narrador observador, em 3ª pessoa.'],
+['H',2,'Em que parte da história aparece o problema (o conflito)?','No desenvolvimento (no meio)',['No título','Depois do desfecho','Na lista de personagens'],'O conflito aparece no desenvolvimento.'],
+['H',1,'“Certo dia...”, “Naquela noite...”: essas expressões indicam...','o tempo da história',['o lugar da história','o nome do personagem','a moral da história'],'Elas mostram quando a história acontece.'],
+['H',2,'Qual é a melhor dica para ler um conto em voz alta?','Ler com ritmo, fazer pausas e mudar a voz nas falas',['Ler bem rápido, sem parar','Ler baixinho para ninguém ouvir','Pular as falas dos personagens'],'Ritmo, pausas e vozes prendem quem ouve.'],
+['H',2,'Qual destas frases é um bom começo de história?','Certo dia, um menino achou um mapa no quintal.',['Lista de compras: arroz, feijão e ovos.','Ingredientes: duas xícaras de farinha.','Proibido estacionar.'],'Começa marcando o tempo e apresenta um personagem.'],
+['F',1,'Que sinal aparece antes da fala do personagem no discurso direto?','O travessão ( — )',['O ponto final ( . )','A vírgula ( , )','Os parênteses ( )'],'No discurso direto a fala vem depois do travessão.'],
+['F',1,'“— Vamos brincar! — disse Lia.” Qual é o verbo declarativo?','disse',['Vamos','brincar','Lia'],'“Disse” mostra quem falou.'],
+['F',1,'Qual grupo tem só verbos declarativos?','disse, perguntou, respondeu',['correu, pulou, dormiu','mesa, livro, casa','bonito, alto, feliz'],'São verbos que indicam a fala de alguém.'],
+['F',1,'“— Que horas são? — ______ o menino.” Qual verbo completa melhor?','perguntou',['respondeu','dormiu','correu'],'A fala é uma pergunta.'],
+['F',1,'“Ana disse que estava com fome.” Que tipo de discurso é esse?','Discurso indireto',['Discurso direto','Um poema','Uma manchete'],'O narrador conta a fala com as palavras dele.'],
+['F',1,'“— Estou com fome! — disse Ana.” Que tipo de discurso é esse?','Discurso direto',['Discurso indireto','Um poema','Não tem nenhuma fala'],'A fala aparece do jeito que Ana falou, com travessão.'],
+['F',1,'Qual verbo mostra que o personagem falou bem alto?','gritou',['cochichou','sussurrou','murmurou'],'Gritar é falar bem alto.'],
+['F',1,'Qual verbo mostra que o personagem falou baixinho?','cochichou',['gritou','berrou','exclamou'],'Cochichar é falar baixinho.'],
+['F',2,'Qual é o discurso indireto de “— Eu gosto de ler — disse Pedro.”?','Pedro disse que gostava de ler.',['— Pedro gosta de ler — disse Pedro.','Eu gosto de ler, Pedro.','Pedro gostou de ler o livro.'],'No indireto usamos “disse que” e mudamos o verbo.'],
+['F',2,'Qual é o discurso direto de “A mãe pediu que eu fechasse a porta.”?','— Feche a porta — pediu a mãe.',['A mãe fechou a porta.','A porta pediu que a mãe fechasse.','A mãe disse que a porta estava fechada.'],'No direto a fala aparece com travessão.'],
+['F',2,'No discurso indireto, quem conta o que o personagem falou?','O narrador, com as palavras dele',['O próprio personagem, com travessão','O leitor do livro','Ninguém conta'],'No indireto quem fala é o narrador.'],
+['F',1,'Além do travessão, que sinal também pode marcar a fala de um personagem?','As aspas ( “ ” )',['O asterisco ( * )','O hífen ( - )','A vírgula ( , )'],'As aspas também marcam falas.'],
+['F',1,'“— Não fui eu! — ______ o gato.” Qual verbo completa melhor?','negou',['comeu','dormiu','pulou'],'O gato negou que fez alguma coisa.'],
+['F',1,'“— Socorro, tem um sapo na sala!” Qual verbo combina com essa fala?','gritou',['cochichou','sussurrou','murmurou'],'Quem pede socorro grita.'],
+['V',1,'Qual é o sujeito? “As crianças brincaram no pátio.”','As crianças',['brincaram','no pátio','pátio'],'Quem brincou? As crianças.'],
+['V',1,'Qual é o sujeito? “O cachorro latiu a noite toda.”','O cachorro',['latiu','a noite toda','noite'],'Quem latiu? O cachorro.'],
+['V',1,'Que pergunta fazemos ao verbo para achar o sujeito?','Quem?',['Onde?','Quando?','Como?'],'Perguntamos “quem?” (ou “o quê?”) ao verbo.'],
+['V',1,'Complete: “Os meninos ______ futebol.”','jogaram',['jogou','joga','jogo'],'Sujeito no plural, verbo no plural.'],
+['V',1,'Complete: “A menina ______ um livro.”','leu',['leram','lemos','leem'],'Sujeito no singular, verbo no singular.'],
+['V',2,'Qual frase está escrita corretamente?','Os pássaros voaram para o ninho.',['Os pássaros voou para o ninho.','O pássaros voaram para o ninho.','Os pássaro voaram para o ninho.'],'“Os pássaros” está no plural: voaram.'],
+['V',2,'Qual frase está escrita corretamente?','Nós vamos ao parque amanhã.',['Nós vai ao parque amanhã.','Nós vão ao parque amanhã.','Nós vou ao parque amanhã.'],'Com “nós”, o verbo fica “vamos”.'],
+['V',1,'“O gato e o rato fizeram as pazes.” Qual é o sujeito?','O gato e o rato',['fizeram','as pazes','só o gato'],'Quem fez as pazes? O gato e o rato.'],
+['V',2,'“Pedro e Lia chegaram cedo.” Por que o verbo está no plural?','Porque o sujeito tem duas pessoas',['Porque eles chegaram cedo','Porque a frase é uma pergunta','Porque o verbo está no passado'],'Pedro e Lia são dois: o verbo vai para o plural.'],
+['V',2,'Por que dizemos “eles correram” e não “eles correu”?','O verbo concorda com o sujeito no plural',['“Correu” é uma palavra difícil','O verbo nunca muda','Porque é discurso direto'],'Sujeito no plural pede verbo no plural.'],
+['V',2,'Qual é o plural certo de “O aluno estudou muito.”?','Os alunos estudaram muito.',['Os alunos estudou muito.','O alunos estudaram muito.','Os aluno estudaram muito.'],'Tudo vai para o plural: os alunos estudaram.'],
+['V',2,'Qual é o sujeito? “Chegaram os convidados da festa.”','Os convidados da festa',['Chegaram','da festa','festa'],'Quem chegou? Os convidados da festa (o sujeito veio depois do verbo).'],
+['V',1,'Complete: “Eu ______ cedo.”','acordei',['acordamos','acordaram','acordou'],'Com “eu”, o verbo fica “acordei”.'],
+['S',1,'Na palavra CASA, o S tem som de...','Z',['S','X','CH'],'S sozinho entre duas vogais tem som de Z.'],
+['S',1,'Na palavra SAPATO, o S tem som de...','S',['Z','X','CH'],'No começo da palavra, o S tem som de S.'],
+['S',1,'Na palavra PASSARINHO, o SS tem som de...','S',['Z','X','CH'],'O SS entre vogais tem som de S.'],
+['S',1,'Qual é a escrita certa do nome da ave?','pássaro',['pásaro','páçaro','pázaro'],'Som de S entre vogais: SS.'],
+['S',1,'Qual é a escrita certa do móvel onde comemos?','mesa',['messa','meza','mesza'],'Som de Z entre vogais: S sozinho.'],
+['S',1,'Qual é a escrita certa da comida feita no forno?','assado',['asado','açado','azado'],'Som de S entre vogais: SS.'],
+['S',1,'Qual é a escrita certa do nome da flor?','rosa',['rossa','roza','rosza'],'Som de Z entre vogais: S sozinho.'],
+['S',1,'Qual destas palavras começa com S?','sapo',['casa','osso','mesa'],'Sapo começa com S.'],
+['S',2,'Por que a palavra “casa” tem som de Z?','Porque o S está sozinho entre duas vogais',['Porque começa com C','Porque tem SS','Porque termina com A'],'S sozinho entre vogais = som de Z.'],
+['S',2,'Entre duas vogais, como escrevemos para ter som de S?','Com SS',['Com S sozinho','Com Z','Com X'],'Ex.: osso, massa, passeio.'],
+['S',2,'Qual destas palavras tem SS?','osso',['sapo','casa','rosa'],'Osso tem SS.'],
+['S',2,'“A mamãe ______ o bolo no forno.” Qual palavra completa?','assa',['asa','aza','aça'],'Assa, com SS (som de S). Asa, com S, é a do passarinho.'],
+['S',2,'Na palavra TRÂNSITO, o S tem som de...','Z',['S','X','CH'],'Em trans-, o S tem som de Z.']
 ];
 const CORES = ['#FF3D7F','#1E7FE0','#00A862','#FF8A1F'];
 const PADRAO = ['Time Rosa','Time Azul','Time Verde','Time Laranja'];
+const LETRAS = 'ABCD';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const misturar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const alt = (q, i) => i === 0 ? Q[q][3] : Q[q][4][i - 1];
 
 let S, hist = [];
-const novo = () => ({fase:'abre', n:2, nomes:PADRAO.slice(), times:[], vez:0, monte:[], carta:null, etapa:'', lidas:0});
-
-const salvar = () => { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); };
+const novo = () => ({fase:'abre', n:2, nomes:PADRAO.slice(), times:[], vez:0, monte:[], carta:null, ordem:[], erradas:[], etapa:'', ladrao:-1, ganhou:-1, tempoAcabou:false, lidas:0});
+const salvar = () => { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift(); };
 
 function desenhar() {
  $('telaAbre').hidden = S.fase !== 'abre';
  $('telaJogo').hidden = S.fase !== 'jogo';
  $('telaFim').hidden = S.fase !== 'fim';
- $('menu').hidden = S.fase !== 'jogo';
+ $('bDesf').hidden = $('bFim').hidden = S.fase !== 'jogo';
  $('bDesf').disabled = !hist.length;
  if (S.fase === 'abre') abre();
  if (S.fase === 'jogo') jogo();
@@ -257,12 +261,14 @@ function abre() {
  $('nomes').innerHTML = Array.from({length:S.n}, (_, i) => `<label><span class="bola" style="background:${CORES[i]}"></span><input id="nome${i}" data-i="${i}" maxlength="20" value="${esc(S.nomes[i])}" aria-label="Nome do time ${i+1}"></label>`).join('');
 }
 
+const nomeT = i => `<span style="color:${CORES[i]}">${esc(S.times[i].nome)}</span>`;
+
 function jogo() {
  $('placar').innerHTML = S.times.map((t, i) => `<div class="time${i === S.vez ? ' vez' : ''}"><span class="bola" style="background:${CORES[i]}"></span><span class="n">${esc(t.nome)}</span><span class="p">${t.pts}</span></div>`).join('');
- const sem = !S.carta;
+ const sem = S.carta === null;
  $('escolha').hidden = !sem; $('cartaBox').hidden = sem;
  if (sem) {
-  $('vezde').innerHTML = `Vez do <span style="color:${CORES[S.vez]}">${esc(S.times[S.vez].nome)}</span>!`;
+  $('vezde').innerHTML = `Vez do ${nomeT(S.vez)}!`;
   $('cats').innerHTML = Object.keys(CAT).map(k => {
    const c = CAT[k], r = S.monte.filter(i => Q[i][0] === k).length;
    return `<button type="button" class="cat" data-k="${k}" style="background:${c.cor}" ${r ? '' : 'disabled'}><svg viewBox="0 0 56 56">${c.ic}</svg>${c.nome}<small>${r} carta${r === 1 ? '' : 's'}</small></button>`;
@@ -270,17 +276,38 @@ function jogo() {
   $('bSorte').disabled = !S.monte.length;
   return;
  }
- const [k, p, perg, resp] = Q[S.carta], c = CAT[k];
+ const q = S.carta, [k, p, perg, , , expl] = Q[q], c = CAT[k], et = S.etapa;
+ const respondendo = et === 'pergunta' || et === 'roubo';
+ const mostra = et === 'certo' || et === 'revela';
  $('ctopo').style.background = c.cor;
  $('ctopo').innerHTML = `<span><svg viewBox="0 0 56 56">${c.ic}</svg>${c.nome}</span><span class="pts">${'★'.repeat(p)} ${p} ponto${p > 1 ? 's' : ''}</span>`;
  $('perg').textContent = perg;
- $('resp').innerHTML = `<i>Resposta</i>${esc(resp)}`;
- $('resp').hidden = S.etapa === 'pergunta';
- $('etPerg').hidden = S.etapa !== 'pergunta';
- $('etResp').hidden = S.etapa !== 'resposta';
- $('etRoubo').hidden = S.etapa !== 'roubo';
- $('bOk').textContent = `✔ Acertou (+${p})`;
- if (S.etapa === 'roubo') $('roubos').innerHTML = S.times.map((t, i) => i === S.vez ? '' : `<button type="button" data-r="${i}" style="background:${CORES[i]};color:#fff">${esc(t.nome)}</button>`).join('') + '<button type="button" data-r="-1">Ninguém</button>';
+ const quem = et === 'roubo' ? S.ladrao : S.vez;
+ $('quem').hidden = !respondendo;
+ $('quem').style.background = CORES[quem];
+ $('quem').textContent = et === 'roubo' ? `Roubo! Responde: ${S.times[quem].nome}` : `Responde: ${S.times[quem].nome}`;
+ $('relogio').style.visibility = respondendo ? 'visible' : 'hidden';
+ $('ops').innerHTML = S.ordem.map((i, pos) => {
+  const errada = S.erradas.includes(i), certa = mostra && i === 0;
+  const cls = certa ? ' certa' : errada ? ' errada' : mostra ? ' apagada' : '';
+  return `<button type="button" class="op${cls}" data-o="${i}" ${respondendo && !errada ? '' : 'disabled'}><span class="l">${LETRAS[pos]}</span><span>${esc(alt(q, i))}</span></button>`;
+ }).join('');
+ const av = $('aviso');
+ av.hidden = respondendo;
+ if (et === 'certo') {
+  av.className = 'aviso bom';
+  av.innerHTML = `✔ Acertou! +${S.ladrao === S.ganhou && S.ladrao >= 0 ? 1 : p} ponto${(S.ladrao === S.ganhou && S.ladrao >= 0 ? 1 : p) > 1 ? 's' : ''} para o ${nomeT(S.ganhou)}<small>${esc(expl)}</small>`;
+ } else if (et === 'revela') {
+  av.className = 'aviso mau';
+  av.innerHTML = `A resposta certa está em verde.<small>${esc(expl)}</small>`;
+ } else if (et === 'roubar') {
+  av.className = 'aviso mau';
+  av.innerHTML = `${S.tempoAcabou ? '⏰ Tempo esgotado!' : '✘ Errou!'} Algum time quer roubar?<small>Quem roubar tenta as alternativas que sobraram e ganha 1 ponto se acertar.</small>`;
+ }
+ let ac = '';
+ if (et === 'roubar') ac = S.times.map((t, i) => i === S.vez ? '' : `<button type="button" data-r="${i}" style="background:${CORES[i]};color:#fff">${esc(t.nome)} vai roubar</button>`).join('') + '<button type="button" data-r="-1">Ninguém: mostrar resposta</button>';
+ if (mostra) ac = `<button type="button" class="prox" id="bProx">${S.monte.length ? 'Próxima pergunta ▶' : 'Ver o resultado 🏆'}</button>`;
+ $('acoes').innerHTML = ac;
 }
 
 function fim() {
@@ -293,92 +320,147 @@ function fim() {
 }
 
 /* relógio */
-let tempo = 30, tik = null;
+let tempo = 30, tempoMax = 30, tik = null;
 const ARCO = 326.7;
 function mostraTempo() {
  $('seg').textContent = tempo > 0 ? tempo : 'Tempo esgotado!';
  $('relogio').classList.toggle('fim', tempo <= 0);
- $('arco').style.strokeDashoffset = ARCO * (1 - tempo / 30);
+ $('arco').style.strokeDashoffset = ARCO * (1 - tempo / tempoMax);
 }
 function paraTempo() { clearInterval(tik); tik = null; }
-function zeraTempo() { paraTempo(); tempo = 30; mostraTempo(); }
+function iniciaTempo(seg) { paraTempo(); tempo = tempoMax = seg; mostraTempo(); rodaTempo(); }
 function rodaTempo() {
  if (tik || tempo <= 0) return;
- tik = setInterval(() => { tempo--; mostraTempo(); if (tempo <= 0) { paraTempo(); bip(); } }, 1000);
+ tik = setInterval(() => { tempo--; mostraTempo(); if (tempo <= 5 && tempo > 0) tique(); if (tempo <= 0) { paraTempo(); acabouTempo(); } }, 1000);
 }
-/* som: música de fundo original, feita pelo próprio navegador */
-let ctx, mest, musGanho, musOn = true, prox = 0, passo = 0, seq = null;
-try { musOn = localStorage.getItem('desafioMusica') !== 'off'; } catch (e) {}
+function acabouTempo() {
+ bip();
+ if (S.etapa === 'pergunta') { salvar(); S.tempoAcabou = true; S.etapa = S.times.length > 1 ? 'roubar' : 'revela'; somErro(); desenhar(); }
+ else if (S.etapa === 'roubo') { salvar(); S.etapa = 'revela'; somErro(); desenhar(); }
+}
+
+/* música: trilhas originais tocadas pelo próprio navegador */
+let ctx, mest, musG, trilha = 0, prox = 0, passo = 0, seq = null, ruido;
+const TRILHAS = ['Agente secreto', 'Balada eletrônica', 'Festa'];
+try { const v = localStorage.getItem('desafioTrilha'); if (v !== null) trilha = +v; } catch (e) {}
+if (!(trilha >= 0 && trilha <= 3)) trilha = 0;
 const hz = m => 440 * 2 ** ((m - 69) / 12);
-const MEL = [72,76,79,76,77,76,74,72, 69,72,76,72,74,72,71,69, 65,69,72,74,76,74,72,69, 67,71,74,77,76,74,71,null,
-             72,79,76,79,77,74,72,74, 69,76,72,76,74,71,69,72, 65,72,69,72,74,77,76,74, 67,74,71,74,72,null,67,null];
-const BAIXO = [48,45,41,43];
-const ACORDE = [[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
 function audio() {
  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
  try {
   ctx = new AudioContext(); mest = ctx.createGain(); mest.gain.value = .9; mest.connect(ctx.destination);
-  musGanho = ctx.createGain(); musGanho.gain.value = .55; musGanho.connect(mest);
+  musG = ctx.createGain(); musG.gain.value = .55; musG.connect(mest);
+  ruido = ctx.createBuffer(1, ctx.sampleRate * .2, ctx.sampleRate);
+  const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return true;
  } catch (e) { return false; }
 }
-function nota(f, t, dur, tipo, vol, destino) {
+function nota(f, t, dur, tipo, vol, dest) {
  const o = ctx.createOscillator(), g = ctx.createGain();
  o.type = tipo; o.frequency.value = f;
- g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
- o.connect(g); g.connect(destino || mest); o.start(t); o.stop(t + dur + .02);
+ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+ o.connect(g); g.connect(dest || mest); o.start(t); o.stop(t + dur + .02);
 }
-let ruido;
-function chimbal(t) {
- if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * .05, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+function barulho(t, freq, tipo, vol, dur) {
  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
- s.buffer = ruido; f.type = 'highpass'; f.frequency.value = 7000; g.gain.value = .05;
- s.connect(f); f.connect(g); g.connect(musGanho); s.start(t);
+ s.buffer = ruido; f.type = tipo; f.frequency.value = freq;
+ g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+ s.connect(f); f.connect(g); g.connect(musG); s.start(t); s.stop(t + dur + .02);
 }
-function bumbo(t) {
+const chimbal = (t, v = .05) => barulho(t, 7500, 'highpass', v, .05);
+const caixa = t => barulho(t, 1800, 'bandpass', .35, .16);
+function bumbo(t, v = .4) {
  const o = ctx.createOscillator(), g = ctx.createGain();
- o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
- g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .15);
- o.connect(g); g.connect(musGanho); o.start(t); o.stop(t + .16);
+ o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .13);
+ g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+ o.connect(g); g.connect(musG); o.start(t); o.stop(t + .2);
 }
-function tocarPasso(i, t) {
- const comp = Math.floor(i / 8) % 4, b = i % 8;
- const m = MEL[i % MEL.length];
- if (m) nota(hz(m), t, .22, 'square', .045, musGanho);
- if (b % 2 === 0) nota(hz(BAIXO[comp]), t, .3, 'triangle', .22, musGanho);
- if (b === 2 || b === 6) ACORDE[comp].forEach(n => nota(hz(n), t, .14, 'triangle', .035, musGanho));
- if (b % 4 === 0) bumbo(t);
+/* 1. Agente secreto: baixo misterioso, linha que desce devagar e batida de suspense */
+const ESP_B = [40,40,47,40,50,40,48,47];
+const ESP_M = [[71,0,0,70,0,0,69,0],[67,0,0,66,0,0,64,0],[76,0,0,75,0,0,74,0],[0,0,0,0,0,0,0,0]];
+function espiao(i, t) {
+ const b = i % 8, comp = Math.floor(i / 8) % 4;
+ nota(hz(ESP_B[b] + (comp === 2 ? 5 : 0)), t, .16, 'sawtooth', .07, musG);
+ nota(hz(ESP_B[b] + (comp === 2 ? 5 : 0)), t, .18, 'triangle', .2, musG);
+ chimbal(t, b % 2 ? .03 : .05);
+ if (b === 0 || b === 3 || b === 6) bumbo(t, .3);
+ if (b === 4) caixa(t);
+ const m = ESP_M[comp][b];
+ if (m) nota(hz(m), t, .45, 'square', .045, musG);
+ if (comp === 3 && (b === 0 || b === 3)) [64,67,71].forEach(n => nota(hz(n), t, .22, 'square', .03, musG));
+ if (comp === 3 && b === 6) [63,66,70].forEach(n => nota(hz(n), t, .3, 'square', .03, musG));
+}
+/* 2. Balada eletrônica: batida dançante, baixo pulando e melodia saltitante */
+const BAL_R = [45,41,48,43];
+const BAL_L = [
+ [69,0,81,0,79,76,0,72,74,0,74,76,0,72,69,0],
+ [65,0,77,0,76,72,0,69,72,0,72,74,0,72,69,0],
+ [72,0,84,0,83,79,0,76,79,0,79,81,0,79,76,0],
+ [67,0,79,0,77,74,0,71,74,0,76,77,0,74,71,0]];
+function balada(i, t) {
+ const b = i % 16, comp = Math.floor(i / 16) % 4, r = BAL_R[comp];
+ if (b % 4 === 0) bumbo(t, .45);
+ if (b % 4 === 2) chimbal(t, .07);
+ if (b === 4 || b === 12) barulho(t, 1200, 'bandpass', .3, .12);
+ if (b % 2 === 0) nota(hz(r + (b % 4 === 0 ? 0 : 12)), t, .11, 'sawtooth', .09, musG);
+ const m = BAL_L[comp][b];
+ if (m) { nota(hz(m), t, .12, 'square', .04, musG); nota(hz(m + 12), t, .08, 'triangle', .02, musG); }
+}
+/* 3. Festa: a música alegre da primeira versão */
+const FES_M = [72,76,79,76,77,76,74,72,69,72,76,72,74,72,71,69,65,69,72,74,76,74,72,69,67,71,74,77,76,74,71,0,
+               72,79,76,79,77,74,72,74,69,76,72,76,74,71,69,72,65,72,69,72,74,77,76,74,67,74,71,74,72,0,67,0];
+const FES_B = [48,45,41,43], FES_A = [[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+function festa(i, t) {
+ const comp = Math.floor(i / 8) % 4, b = i % 8, m = FES_M[i % 64];
+ if (m) nota(hz(m), t, .22, 'square', .045, musG);
+ if (b % 2 === 0) nota(hz(FES_B[comp]), t, .3, 'triangle', .22, musG);
+ if (b === 2 || b === 6) FES_A[comp].forEach(n => nota(hz(n), t, .14, 'triangle', .035, musG));
+ if (b % 4 === 0) bumbo(t, .35);
  if (b % 2 === 1) chimbal(t);
 }
+const MOTOR = [{f:espiao, d:.19, n:32}, {f:balada, d:.117, n:64}, {f:festa, d:.21, n:64}];
 function ligarMusica() {
- if (seq || !audio()) return;
- prox = ctx.currentTime + .1;
- seq = setInterval(() => { while (prox < ctx.currentTime + .15) { tocarPasso(passo, prox); passo = (passo + 1) % 64; prox += .21; } }, 30);
+ if (seq || trilha > 2 || !audio()) return;
+ prox = ctx.currentTime + .1; passo = 0;
+ seq = setInterval(() => {
+  const m = MOTOR[trilha];
+  while (prox < ctx.currentTime + .15) { m.f(passo, prox); passo = (passo + 1) % m.n; prox += m.d; }
+ }, 25);
 }
 function desligarMusica() { clearInterval(seq); seq = null; }
 function botaoMusica() {
- $('bMus').setAttribute('aria-pressed', musOn);
- $('bMus').textContent = musOn ? '🎵 Música: ligada' : '🔇 Música: desligada';
+ $('bMus').classList.toggle('off', trilha > 2);
+ $('bMus').textContent = trilha > 2 ? '🔇 Música: desligada' : `🎵 ${TRILHAS[trilha]}`;
 }
-function abaixa(sim) { if (musGanho) musGanho.gain.setTargetAtTime(sim ? .25 : .55, ctx.currentTime, .2); }
+function abaixa(sim) { if (musG) musG.gain.setTargetAtTime(sim ? .28 : .55, ctx.currentTime, .2); }
 function somAcerto() { if (!audio()) return; const t = ctx.currentTime; [72,76,79,84].forEach((m, i) => nota(hz(m), t + i * .09, .3, 'square', .09)); }
 function somErro() { if (!audio()) return; const t = ctx.currentTime; [55,50].forEach((m, i) => nota(hz(m), t + i * .22, .35, 'sawtooth', .07)); }
+function tique() { if (audio()) nota(1320, ctx.currentTime, .06, 'square', .05); }
 function bip() { if (!audio()) return; const t = ctx.currentTime; [0,.25,.5].forEach(d => nota(880, t + d, .18, 'square', .08)); }
 
+/* jogadas */
 function abrirCarta(i) {
  salvar();
  S.monte = S.monte.filter(x => x !== i);
- S.carta = i; S.etapa = 'pergunta';
- desenhar(); zeraTempo(); rodaTempo(); abaixa(true);
+ S.carta = i; S.etapa = 'pergunta'; S.ordem = misturar([0,1,2,3]); S.erradas = []; S.ladrao = -1; S.ganhou = -1; S.tempoAcabou = false;
+ desenhar(); iniciaTempo(30); abaixa(true);
 }
-function proximo(pontos, quem) {
- salvar();
- if (quem >= 0) { S.times[quem].pts += pontos; somAcerto(); }
- abaixa(false);
- S.lidas++;
- S.carta = null; S.etapa = '';
+function responder(o) {
+ salvar(); paraTempo();
+ const p = Q[S.carta][1];
+ if (S.etapa === 'pergunta') {
+  if (o === 0) { S.times[S.vez].pts += p; S.ganhou = S.vez; S.etapa = 'certo'; somAcerto(); }
+  else { S.erradas.push(o); S.etapa = S.times.length > 1 ? 'roubar' : 'revela'; somErro(); }
+ } else if (S.etapa === 'roubo') {
+  if (o === 0) { S.times[S.ladrao].pts += 1; S.ganhou = S.ladrao; S.etapa = 'certo'; somAcerto(); }
+  else { S.erradas.push(o); S.etapa = 'revela'; somErro(); }
+ }
+ desenhar();
+}
+function proximo() {
+ salvar(); paraTempo(); abaixa(false);
+ S.lidas++; S.carta = null; S.etapa = '';
  S.vez = (S.vez + 1) % S.times.length;
- paraTempo();
  if (!S.monte.length) S.fase = 'fim';
  desenhar();
 }
@@ -386,32 +468,35 @@ function proximo(pontos, quem) {
 document.addEventListener('click', e => {
  const b = e.target.closest('button'); if (!b) return;
  if (b.id === 'bMus') {
-  musOn = !musOn; try { localStorage.setItem('desafioMusica', musOn ? 'on' : 'off'); } catch (x) {}
-  botaoMusica(); musOn ? ligarMusica() : desligarMusica(); return;
+  trilha = (trilha + 1) % 4; try { localStorage.setItem('desafioTrilha', trilha); } catch (x) {}
+  desligarMusica(); botaoMusica(); ligarMusica(); return;
  }
- if (musOn) ligarMusica();
+ ligarMusica();
  if (b.dataset.n) { S.n = +b.dataset.n; abre(); return; }
  if (b.dataset.k) { const op = S.monte.filter(i => Q[i][0] === b.dataset.k); if (op.length) abrirCarta(op[0]); return; }
- if (b.dataset.r !== undefined) { proximo(1, +b.dataset.r); return; }
+ if (b.dataset.o !== undefined) { responder(+b.dataset.o); return; }
+ if (b.dataset.r !== undefined) {
+  salvar(); const r = +b.dataset.r;
+  if (r < 0) { S.etapa = 'revela'; desenhar(); }
+  else { S.ladrao = r; S.etapa = 'roubo'; desenhar(); iniciaTempo(20); }
+  return;
+ }
  switch (b.id) {
   case 'bComeca':
-   salvar();
    S.times = Array.from({length:S.n}, (_, i) => ({nome:(S.nomes[i] || '').trim() || PADRAO[i], pts:0}));
    S.monte = misturar(Q.map((_, i) => i)); S.vez = 0; S.carta = null; S.lidas = 0; S.fase = 'jogo';
    hist = []; desenhar(); break;
   case 'bSorte': if (S.monte.length) abrirCarta(S.monte[0]); break;
-  case 'bMostra': salvar(); S.etapa = 'resposta'; paraTempo(); desenhar(); break;
+  case 'bProx': proximo(); break;
   case 'relogio': tik ? paraTempo() : rodaTempo(); break;
-  case 'bOk': proximo(Q[S.carta][1], S.vez); break;
-  case 'bErrou': salvar(); S.etapa = 'roubo'; somErro(); desenhar(); break;
-  case 'bDesf': if (hist.length) { S = JSON.parse(hist.pop()); paraTempo(); desenhar(); if (S.carta !== null) { tempo = 30; mostraTempo(); } } break;
+  case 'bDesf': if (hist.length) { S = JSON.parse(hist.pop()); paraTempo(); desenhar(); if (S.etapa === 'pergunta' || S.etapa === 'roubo') iniciaTempo(S.etapa === 'roubo' ? 20 : 30); } break;
   case 'bFim': salvar(); paraTempo(); S.fase = 'fim'; desenhar(); break;
   case 'bNovo': { const n = S.n, nomes = S.nomes; S = novo(); S.n = n; S.nomes = nomes; hist = []; desenhar(); } break;
  }
 });
 document.addEventListener('input', e => { if (e.target.dataset.i !== undefined) S.nomes[+e.target.dataset.i] = e.target.value; });
 
-const start = d => { S = d && d.fase ? d : novo(); desenhar(); mostraTempo(); botaoMusica(); };
+const start = d => { S = d && d.fase && Array.isArray(d.ordem) ? d : novo(); desenhar(); mostraTempo(); botaoMusica(); };
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
