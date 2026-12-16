@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio das Histórias</title>
+<meta name="claude:search" content="Jogo de perguntas e respostas online para revisar Língua Portuguesa do 5º ano em sala, com 2 a 4 times. Os times escolhem cartas de quatro cores (histórias, falas dos personagens, sujeito e verbo, letra S), respondem em 30 segundos e somam pontos num placar. Visual de festa, com raios coloridos e um livro mascote, parecido com um quiz de programa de TV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--roxo:#6A2FE0;--rosa:#FF3D7F;--ouro:#FFD23F;--tinta:#2A1B3D;--papel:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--tinta);font:17px/1.45 Nunito,'Segoe UI',sans-serif;overflow-x:clip;
+ background:repeating-conic-gradient(from 0deg at 50% 30%,#6A2FE0 0 7.5deg,#7C42F2 7.5deg 15deg) fixed,#6A2FE0}
+button{font:inherit;cursor:pointer;border:3px solid var(--tinta);border-radius:16px;min-height:48px;padding:8px 18px;font-weight:900;color:var(--tinta);background:#fff;box-shadow:0 4px 0 var(--tinta);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ouro);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default;transform:none}
+input{font:inherit;font-size:17px;font-weight:800;border:3px solid var(--tinta);border-radius:12px;padding:8px 12px;width:100%;color:var(--tinta);background:#fff}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--tinta);color:#fff}
+header h1{margin:0;font:400 clamp(26px,4vw,38px)/1.05 'Lilita One',sans-serif;color:var(--ouro);letter-spacing:.5px}
+header small{font-weight:800;color:#d9cfee}
+header nav{display:flex;gap:8px;flex-wrap:wrap}
+header nav button{min-height:44px;padding:6px 14px;font-size:15px;box-shadow:0 3px 0 #000}
+main{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 40px}
+.painel{background:#fff;border:4px solid var(--tinta);border-radius:26px;box-shadow:0 8px 0 var(--tinta);padding:clamp(16px,3vw,32px)}
+/* abertura */
+.abre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.abre h2{font:400 clamp(34px,6vw,58px)/1.02 'Lilita One',sans-serif;margin:0 0 10px;color:var(--roxo)}
+.abre p{margin:0 0 14px}
+.mascote{width:100%;max-width:420px;display:block;margin:auto}
+.qtd{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.qtd button[aria-pressed=true]{background:var(--ouro)}
+.nomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.nomes label{display:flex;align-items:center;gap:8px;font-weight:900}
+.bola{width:22px;height:22px;border-radius:50%;border:3px solid var(--tinta);flex:none}
+.grande{font-size:22px;padding:12px 30px;background:var(--rosa);color:#fff}
+.regras{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding:0;list-style:none}
+.regras li{flex:1 1 180px;background:#F3EDFF;border:3px solid var(--tinta);border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px}
+.regras b{display:block;font:400 19px 'Lilita One',sans-serif;color:var(--roxo)}
+/* placar */
+.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.time{background:#fff;border:4px solid var(--tinta);border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 var(--tinta)}
+.time .n{flex:1;font-weight:900;line-height:1.15}
+.time .p{font:400 34px/1 'Lilita One',sans-serif}
+.time.vez{background:var(--ouro);transform:translateY(-4px)}
+.time.vez .n:after{content:'É a vez!';display:block;font-size:13px;font-weight:900}
+/* escolha */
+.vezde{font:400 clamp(26px,4.5vw,42px)/1.05 'Lilita One',sans-serif;margin:0 0 6px;text-align:center}
+.dica{text-align:center;margin:0 0 18px;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cat{min-height:150px;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:19px;padding:14px;text-align:center}
+.cat svg{width:54px;height:54px}
+.cat small{font-weight:800;font-size:14px;background:rgba(0,0,0,.22);border-radius:10px;padding:2px 10px}
+.sorte{display:block;margin:16px auto 0;background:var(--ouro)}
+/* carta */
+.carta{max-width:860px;margin:0 auto;background:#fff;border:5px solid var(--tinta);border-radius:30px;box-shadow:0 10px 0 var(--tinta);overflow:hidden}
+.ctopo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;color:#fff;font-weight:900;font-size:19px;border-bottom:5px solid var(--tinta);flex-wrap:wrap}
+.ctopo span{display:flex;align-items:center;gap:8px}
+.ctopo svg{width:30px;height:30px}
+.pts{background:var(--ouro);color:var(--tinta);border:3px solid var(--tinta);border-radius:12px;padding:2px 12px;font-size:16px}
+.cmeio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:clamp(18px,3vw,34px)}
+.perg{font:900 clamp(24px,3.6vw,38px)/1.2 Nunito,sans-serif;margin:0}
+.relogio{width:120px;height:120px;position:relative;flex:none}
+.relogio svg{width:100%;height:100%;transform:rotate(-90deg)}
+.relogio b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 40px 'Lilita One',sans-serif}
+.relogio.fim b{font-size:17px;text-align:center;line-height:1.05;color:var(--rosa)}
+.resp{margin:0 clamp(18px,3vw,34px) 18px;background:var(--tinta);color:#fff;border-radius:18px;padding:14px 18px;font-size:clamp(20px,2.6vw,27px);font-weight:900}
+.resp i{display:block;font-style:normal;font:400 16px 'Lilita One',sans-serif;color:var(--ouro);letter-spacing:.5px}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:0 20px 24px}
+.ok{background:#00C46A;color:#fff}.errou{background:var(--rosa);color:#fff}.mostra{background:var(--ouro);font-size:20px}
+.roubo{text-align:center;font-weight:900;font-size:19px;margin:0 0 10px}
+/* fim */
+.fim h2{font:400 clamp(34px,6vw,56px)/1.05 'Lilita One',sans-serif;text-align:center;margin:0 0 4px;color:var(--roxo)}
+.fim p{text-align:center;margin:0 0 20px;font-weight:800}
+.barras{display:grid;gap:12px}
+.barra{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:900}
+.barra div{height:38px;border:3px solid var(--tinta);border-radius:12px;background:#eee;overflow:hidden}
+.barra div span{display:block;height:100%}
+.barra b{font:400 30px 'Lilita One',sans-serif;text-align:right}
+.rodape{color:#fff;text-align:center;font-weight:700;font-size:14px;margin-top:22px;opacity:.92}
+[hidden]{display:none!important}
+@media(max-width:760px){.abre{grid-template-columns:1fr}.mascote{max-width:260px}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cmeio{grid-template-columns:1fr}.relogio{margin:auto;width:100px;height:100px}.nomes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Desafio das Histórias</h1><small>Revisão de Língua Portuguesa – 5º ano – Capítulo 1</small></div>
+ <nav id="menu" hidden>
+  <button id="bDesf" type="button">↶ Desfazer</button>
+  <button id="bFim" type="button">Encerrar jogo</button>
+ </nav>
+</header>
+
+<main>
+ <section id="telaAbre" class="painel abre">
+  <div>
+   <h2>Quem sabe mais sobre histórias?</h2>
+   <p>São 54 perguntas sobre o Capítulo 1: contos e narrativas, falas dos personagens, sujeito e verbo e os sons da letra S. Projete na sala e jogue em times!</p>
+   <b>Quantos times?</b>
+   <div class="qtd" id="qtd"></div>
+   <div class="nomes" id="nomes"></div>
+   <button class="grande" id="bComeca" type="button">Começar o jogo ▶</button>
+  </div>
+  <svg class="mascote" viewBox="0 0 300 300" role="img" aria-label="Livro aberto sorridente com um balão de fala">
+   <ellipse cx="150" cy="282" rx="112" ry="11" fill="#2A1B3D" opacity=".2"/>
+   <path d="M30,150 Q90,130 150,150 Q210,130 270,150 L270,262 Q210,244 150,264 Q90,244 30,262 Z" fill="#7B2FF7" stroke="#2A1B3D" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M44,138 Q96,118 150,142 L150,250 Q96,228 44,246 Z" fill="#fff" stroke="#2A1B3D" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M256,138 Q204,118 150,142 L150,250 Q204,228 256,246 Z" fill="#F4EFFF" stroke="#2A1B3D" stroke-width="5" stroke-linejoin="round"/>
+   <g stroke="#C9BFE6" stroke-width="5" stroke-linecap="round"><line x1="70" y1="200" x2="132" y2="200"/><line x1="70" y1="218" x2="132" y2="218"/><line x1="70" y1="236" x2="120" y2="236"/><line x1="168" y1="200" x2="230" y2="200"/><line x1="168" y1="218" x2="230" y2="218"/><line x1="180" y1="236" x2="230" y2="236"/></g>
+   <circle cx="112" cy="170" r="15" fill="#fff" stroke="#2A1B3D" stroke-width="5"/><circle cx="115" cy="172" r="8.7" fill="#2A1B3D"/><circle cx="112" cy="168" r="3.3" fill="#fff"/>
+   <circle cx="188" cy="170" r="15" fill="#fff" stroke="#2A1B3D" stroke-width="5"/><circle cx="191" cy="172" r="8.7" fill="#2A1B3D"/><circle cx="188" cy="168" r="3.3" fill="#fff"/>
+   <path d="M134,190 Q150,206 166,190" fill="none" stroke="#2A1B3D" stroke-width="5" stroke-linecap="round"/>
+   <ellipse cx="94" cy="192" rx="9" ry="5" fill="#FF7BAC" opacity=".6"/><ellipse cx="206" cy="192" rx="9" ry="5" fill="#FF7BAC" opacity=".6"/>
+   <g transform="translate(96,22)"><path d="M0,12 Q0,0 12,0 H96 Q108,0 108,12 V58 Q108,70 96,70 H52 L36,90 L38,70 H12 Q0,70 0,58Z" fill="#fff" stroke="#2A1B3D" stroke-width="5" stroke-linejoin="round"/><text x="54" y="51" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="40" fill="#FF3D7F">—?!</text></g>
+   <path d="M46,44 Q46,60 62,60 Q46,60 46,76 Q46,60 30,60 Q46,60 46,44Z" fill="#FFD23F" stroke="#2A1B3D" stroke-width="3"/>
+   <path d="M256,36 Q256,48 268,48 Q256,48 256,60 Q256,48 244,48 Q256,48 256,36Z" fill="#FF3D7F" stroke="#2A1B3D" stroke-width="3"/>
+   <path d="M268,140 Q268,150 278,150 Q268,150 268,160 Q268,150 258,150 Q268,150 268,140Z" fill="#3DDCFF" stroke="#2A1B3D" stroke-width="3"/>
+  </svg>
+  <ul class="regras" style="grid-column:1/-1">
+   <li><b>1. Escolha a cor</b>O time da vez escolhe uma das 4 cores de carta.</li>
+   <li><b>2. Responda</b>O time tem 30 segundos para combinar e responder em voz alta.</li>
+   <li><b>3. Pontue</b>Carta ★ vale 1 ponto, carta ★★ vale 2 pontos.</li>
+   <li><b>4. Roubo!</b>Se o time errar, outro time pode roubar e ganha 1 ponto.</li>
+  </ul>
+ </section>
+
+ <section id="telaJogo" hidden>
+  <div class="placar" id="placar"></div>
+  <div id="escolha" class="painel">
+   <p class="vezde" id="vezde"></p>
+   <p class="dica">Escolha a cor da carta:</p>
+   <div class="cats" id="cats"></div>
+   <button class="sorte" id="bSorte" type="button">🎲 Carta surpresa (qualquer cor)</button>
+  </div>
+  <div id="cartaBox" hidden>
+   <div class="carta">
+    <div class="ctopo" id="ctopo"></div>
+    <div class="cmeio">
+     <p class="perg" id="perg"></p>
+     <button class="relogio" id="relogio" type="button" aria-label="Iniciar ou pausar o tempo" style="padding:0;border:0;box-shadow:none;background:none;min-height:0">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#F3EDFF" stroke="#2A1B3D" stroke-width="6"/><circle id="arco" cx="60" cy="60" r="52" fill="none" stroke="#FF3D7F" stroke-width="10" stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round"/></svg>
+      <b id="seg">30</b>
+     </button>
+    </div>
+    <div class="resp" id="resp" hidden></div>
+    <div id="etPerg" class="acoes"><button class="mostra" id="bMostra" type="button">Mostrar resposta 👀</button></div>
+    <div id="etResp" class="acoes" hidden><button class="ok" id="bOk" type="button">✔ Acertou</button><button class="errou" id="bErrou" type="button">✘ Errou</button></div>
+    <div id="etRoubo" hidden><p class="roubo">Algum time roubou e acertou? (+1 ponto)</p><div class="acoes" id="roubos"></div></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="telaFim" class="painel fim" hidden>
+  <h2 id="campeao"></h2>
+  <p id="fimTxt"></p>
+  <div class="barras" id="barras"></div>
+  <div class="acoes" style="margin-top:22px"><button class="grande" id="bNovo" type="button">Jogar de novo ↻</button></div>
+ </section>
+ <p class="rodape">Conteúdos do Capítulo 1 – “O fantástico mundo das histórias” (Coleção AZ, 5º ano, Volume A, p. 18-43). Perguntas originais para revisão em sala.</p>
+</main>
+
+<script>
+{
+const CAT = {
+ H:{nome:'Histórias', cor:'#8E5CFF', ic:'<path d="M4 8 Q16 4 28 8 Q40 4 52 8 V46 Q40 42 28 46 Q16 42 4 46Z" fill="#fff" stroke="#2A1B3D" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 8 V46" stroke="#2A1B3D" stroke-width="3.5"/><path d="M10 18 H22 M10 26 H22 M34 18 H46 M34 26 H46" stroke="#C9BFE6" stroke-width="3" stroke-linecap="round"/>'},
+ F:{nome:'Quem falou?', cor:'#FF3D7F', ic:'<path d="M6 10 Q6 4 12 4 H44 Q50 4 50 10 V32 Q50 38 44 38 H24 L14 50 L15 38 H12 Q6 38 6 32Z" fill="#fff" stroke="#2A1B3D" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 21 H40" stroke="#2A1B3D" stroke-width="4" stroke-linecap="round"/>'},
+ V:{nome:'Sujeito e verbo', cor:'#1E7FE0', ic:'<rect x="3" y="16" width="24" height="22" rx="9" fill="#fff" stroke="#2A1B3D" stroke-width="3.5"/><rect x="29" y="16" width="24" height="22" rx="9" fill="#FFD23F" stroke="#2A1B3D" stroke-width="3.5"/><path d="M20 27 H36" stroke="#2A1B3D" stroke-width="4" stroke-linecap="round"/>'},
+ S:{nome:'Letra S', cor:'#00A862', ic:'<circle cx="28" cy="28" r="24" fill="#fff" stroke="#2A1B3D" stroke-width="3.5"/><text x="28" y="41" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="36" fill="#00A862">S</text>'}
+};
+const Q = [
+['H',1,'Como se chama quem conta a história?','O narrador.'],
+['H',1,'Que nome damos às pessoas ou aos bichos que vivem a história?','Personagens.'],
+['H',1,'O conto é uma narrativa longa ou curta?','Curta.'],
+['H',1,'O que é o espaço de uma história?','O lugar onde ela acontece.'],
+['H',1,'Como se chama a parte final, em que o problema se resolve?','Desfecho (ou final).'],
+['H',1,'Fábula e conto são narrativas. O que a fábula costuma ter no final?','Uma moral (um ensinamento).'],
+['H',1,'O que é um miniconto?','Uma história bem curtinha, contada com poucas palavras.'],
+['H',2,'Diga 3 elementos que toda narrativa tem.','Ex.: narrador, personagens, tempo, espaço, enredo.'],
+['H',2,'O narrador diz: “Eu corri até a porta.” Ele participa da história?','Sim. É narrador personagem (1ª pessoa).'],
+['H',2,'O narrador diz: “Ela correu até a porta.” Em que pessoa a história é contada?','Em 3ª pessoa (narrador observador).'],
+['H',2,'Em que parte da história aparece o problema (o conflito)?','No desenvolvimento (no meio da história).'],
+['H',1,'“Certo dia...”, “Naquela noite...”: essas expressões indicam o quê?','O tempo da história.'],
+['H',2,'Dê uma dica para ler um conto em voz alta e prender quem ouve.','Ex.: ler com ritmo, fazer pausas, mudar a voz nas falas.'],
+['H',2,'Comece uma história em uma frase, usando “Certo dia...”.','Resposta livre: a turma decide se vale!'],
+['F',1,'Que sinal aparece antes da fala do personagem no discurso direto?','O travessão ( — ).'],
+['F',1,'“— Vamos brincar! — disse Lia.” Qual é o verbo declarativo?','disse'],
+['F',1,'Diga 3 verbos declarativos.','Ex.: disse, perguntou, respondeu, gritou, falou.'],
+['F',1,'“— Que horas são? — ______ o menino.” Perguntou ou respondeu?','perguntou'],
+['F',1,'Direto ou indireto? “Ana disse que estava com fome.”','Discurso indireto.'],
+['F',1,'Direto ou indireto? “— Estou com fome! — disse Ana.”','Discurso direto.'],
+['F',1,'Qual verbo mostra que o personagem falou bem alto: cochichou ou gritou?','gritou'],
+['F',1,'Qual verbo mostra que o personagem falou baixinho?','Ex.: cochichou, sussurrou.'],
+['F',2,'Passe para o indireto: “— Eu gosto de ler — disse Pedro.”','Pedro disse que gostava de ler.'],
+['F',2,'Passe para o direto: “A mãe pediu que eu fechasse a porta.”','— Feche a porta — pediu a mãe.'],
+['F',2,'No discurso indireto, quem conta o que o personagem falou?','O narrador, com as palavras dele.'],
+['F',1,'Além do travessão, que sinal também pode marcar a fala de um personagem?','As aspas ( “ ” ).'],
+['F',2,'“— Não fui eu! — ______ o gato.” Complete com um verbo declarativo.','Ex.: negou, respondeu, disse, reclamou.'],
+['F',1,'Leia como quem GRITA: “— Socorro, tem um sapo na sala!”','A turma decide se caprichou!'],
+['V',1,'Qual é o sujeito? “As crianças brincaram no pátio.”','As crianças.'],
+['V',1,'Qual é o sujeito? “O cachorro latiu a noite toda.”','O cachorro.'],
+['V',1,'Que pergunta fazemos ao verbo para achar o sujeito?','Quem? (ou O quê?)'],
+['V',1,'Complete: “Os meninos ______ futebol.” (jogou / jogaram)','jogaram'],
+['V',1,'Complete: “A menina ______ um livro.” (leu / leram)','leu'],
+['V',2,'Corrija: “Os pássaros voou para o ninho.”','Os pássaros voaram para o ninho.'],
+['V',2,'Corrija: “Nós vai ao parque amanhã.”','Nós vamos ao parque amanhã.'],
+['V',1,'Quem fez as pazes? “O gato e o rato fizeram as pazes.”','O gato e o rato.'],
+['V',2,'“Pedro e Lia chegaram cedo.” Por que o verbo está no plural?','Porque o sujeito tem duas pessoas: Pedro e Lia.'],
+['V',2,'Por que dizemos “eles correram” e não “eles correu”?','Porque o verbo concorda com o sujeito (plural).'],
+['V',2,'Passe para o plural: “O aluno estudou muito.”','Os alunos estudaram muito.'],
+['V',2,'Qual é o sujeito? “Chegaram os convidados da festa.”','Os convidados da festa.'],
+['V',1,'Complete: “Eu ______ cedo.” (acordei / acordamos)','acordei'],
+['S',1,'Som de S ou de Z?  CASA','Som de Z.'],
+['S',1,'Som de S ou de Z?  SAPATO','Som de S.'],
+['S',1,'Som de S ou de Z?  PASSARINHO','Som de S.'],
+['S',1,'S ou SS?  PÁ__ARO','SS: pássaro.'],
+['S',1,'S ou SS?  ME__A','S: mesa.'],
+['S',1,'S ou SS?  A__ADO (feito no forno)','SS: assado.'],
+['S',1,'S ou SS?  RO__A (uma flor)','S: rosa.'],
+['S',1,'Diga uma palavra que comece com S.','Ex.: sapo, sol, sino, sala.'],
+['S',2,'Por que a palavra “casa” tem som de Z?','Porque o S está sozinho entre duas vogais.'],
+['S',2,'Entre duas vogais, como escrevemos para ter som de S?','Com SS (ex.: osso, massa).'],
+['S',2,'Diga 2 palavras com SS.','Ex.: osso, massa, passeio, tosse.'],
+['S',2,'Coloque mais um S e mude a palavra: ASA → ?','ASSA (a mamãe assa o bolo).'],
+['S',2,'Som de S ou de Z?  TRÂNSITO','Som de Z.']
+];
+const CORES = ['#FF3D7F','#1E7FE0','#00A862','#FF8A1F'];
+const PADRAO = ['Time Rosa','Time Azul','Time Verde','Time Laranja'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const misturar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let S, hist = [];
+const novo = () => ({fase:'abre', n:2, nomes:PADRAO.slice(), times:[], vez:0, monte:[], carta:null, etapa:'', lidas:0});
+
+const salvar = () => { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); };
+
+function desenhar() {
+ $('telaAbre').hidden = S.fase !== 'abre';
+ $('telaJogo').hidden = S.fase !== 'jogo';
+ $('telaFim').hidden = S.fase !== 'fim';
+ $('menu').hidden = S.fase !== 'jogo';
+ $('bDesf').disabled = !hist.length;
+ if (S.fase === 'abre') abre();
+ if (S.fase === 'jogo') jogo();
+ if (S.fase === 'fim') fim();
+}
+
+function abre() {
+ $('qtd').innerHTML = [2,3,4].map(k => `<button type="button" data-n="${k}" aria-pressed="${S.n === k}">${k} times</button>`).join('');
+ $('nomes').innerHTML = Array.from({length:S.n}, (_, i) => `<label><span class="bola" style="background:${CORES[i]}"></span><input id="nome${i}" data-i="${i}" maxlength="20" value="${esc(S.nomes[i])}" aria-label="Nome do time ${i+1}"></label>`).join('');
+}
+
+function jogo() {
+ $('placar').innerHTML = S.times.map((t, i) => `<div class="time${i === S.vez ? ' vez' : ''}"><span class="bola" style="background:${CORES[i]}"></span><span class="n">${esc(t.nome)}</span><span class="p">${t.pts}</span></div>`).join('');
+ const sem = !S.carta;
+ $('escolha').hidden = !sem; $('cartaBox').hidden = sem;
+ if (sem) {
+  $('vezde').innerHTML = `Vez do <span style="color:${CORES[S.vez]}">${esc(S.times[S.vez].nome)}</span>!`;
+  $('cats').innerHTML = Object.keys(CAT).map(k => {
+   const c = CAT[k], r = S.monte.filter(i => Q[i][0] === k).length;
+   return `<button type="button" class="cat" data-k="${k}" style="background:${c.cor}" ${r ? '' : 'disabled'}><svg viewBox="0 0 56 56">${c.ic}</svg>${c.nome}<small>${r} carta${r === 1 ? '' : 's'}</small></button>`;
+  }).join('');
+  $('bSorte').disabled = !S.monte.length;
+  return;
+ }
+ const [k, p, perg, resp] = Q[S.carta], c = CAT[k];
+ $('ctopo').style.background = c.cor;
+ $('ctopo').innerHTML = `<span><svg viewBox="0 0 56 56">${c.ic}</svg>${c.nome}</span><span class="pts">${'★'.repeat(p)} ${p} ponto${p > 1 ? 's' : ''}</span>`;
+ $('perg').textContent = perg;
+ $('resp').innerHTML = `<i>Resposta</i>${esc(resp)}`;
+ $('resp').hidden = S.etapa === 'pergunta';
+ $('etPerg').hidden = S.etapa !== 'pergunta';
+ $('etResp').hidden = S.etapa !== 'resposta';
+ $('etRoubo').hidden = S.etapa !== 'roubo';
+ $('bOk').textContent = `✔ Acertou (+${p})`;
+ if (S.etapa === 'roubo') $('roubos').innerHTML = S.times.map((t, i) => i === S.vez ? '' : `<button type="button" data-r="${i}" style="background:${CORES[i]};color:#fff">${esc(t.nome)}</button>`).join('') + '<button type="button" data-r="-1">Ninguém</button>';
+}
+
+function fim() {
+ const max = Math.max(1, ...S.times.map(t => t.pts));
+ const top = Math.max(...S.times.map(t => t.pts));
+ const venc = S.times.filter(t => t.pts === top);
+ $('campeao').textContent = venc.length > 1 ? 'Empate! 🎉' : `${venc[0].nome} venceu! 🏆`;
+ $('fimTxt').textContent = `${S.lidas} pergunta${S.lidas === 1 ? ' respondida' : 's respondidas'}. Parabéns a todos os times!`;
+ $('barras').innerHTML = S.times.map((t, i) => ({t, i})).sort((a, b) => b.t.pts - a.t.pts).map(({t, i}) => `<div class="barra"><span>${esc(t.nome)}</span><div><span style="width:${t.pts / max * 100}%;background:${CORES[i]}"></span></div><b>${t.pts}</b></div>`).join('');
+}
+
+/* relógio */
+let tempo = 30, tik = null;
+const ARCO = 326.7;
+function mostraTempo() {
+ $('seg').textContent = tempo > 0 ? tempo : 'Tempo esgotado!';
+ $('relogio').classList.toggle('fim', tempo <= 0);
+ $('arco').style.strokeDashoffset = ARCO * (1 - tempo / 30);
+}
+function paraTempo() { clearInterval(tik); tik = null; }
+function zeraTempo() { paraTempo(); tempo = 30; mostraTempo(); }
+function rodaTempo() {
+ if (tik || tempo <= 0) return;
+ tik = setInterval(() => { tempo--; mostraTempo(); if (tempo <= 0) { paraTempo(); bip(); } }, 1000);
+}
+let ctx;
+function bip() {
+ try { ctx = ctx || new AudioContext(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = .15; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .5); } catch (e) {}
+}
+
+function abrirCarta(i) {
+ salvar();
+ S.monte = S.monte.filter(x => x !== i);
+ S.carta = i; S.etapa = 'pergunta';
+ desenhar(); zeraTempo(); rodaTempo();
+ try { ctx = ctx || new AudioContext(); } catch (e) {}
+}
+function proximo(pontos, quem) {
+ salvar();
+ if (quem >= 0) S.times[quem].pts += pontos;
+ S.lidas++;
+ S.carta = null; S.etapa = '';
+ S.vez = (S.vez + 1) % S.times.length;
+ paraTempo();
+ if (!S.monte.length) S.fase = 'fim';
+ desenhar();
+}
+
+document.addEventListener('click', e => {
+ const b = e.target.closest('button'); if (!b) return;
+ if (b.dataset.n) { S.n = +b.dataset.n; abre(); return; }
+ if (b.dataset.k) { const op = S.monte.filter(i => Q[i][0] === b.dataset.k); if (op.length) abrirCarta(op[0]); return; }
+ if (b.dataset.r !== undefined) { proximo(1, +b.dataset.r); return; }
+ switch (b.id) {
+  case 'bComeca':
+   salvar();
+   S.times = Array.from({length:S.n}, (_, i) => ({nome:(S.nomes[i] || '').trim() || PADRAO[i], pts:0}));
+   S.monte = misturar(Q.map((_, i) => i)); S.vez = 0; S.carta = null; S.lidas = 0; S.fase = 'jogo';
+   hist = []; desenhar(); break;
+  case 'bSorte': if (S.monte.length) abrirCarta(S.monte[0]); break;
+  case 'bMostra': salvar(); S.etapa = 'resposta'; paraTempo(); desenhar(); break;
+  case 'relogio': tik ? paraTempo() : rodaTempo(); break;
+  case 'bOk': proximo(Q[S.carta][1], S.vez); break;
+  case 'bErrou': salvar(); S.etapa = 'roubo'; desenhar(); break;
+  case 'bDesf': if (hist.length) { S = JSON.parse(hist.pop()); paraTempo(); desenhar(); if (S.carta !== null) { tempo = 30; mostraTempo(); } } break;
+  case 'bFim': salvar(); paraTempo(); S.fase = 'fim'; desenhar(); break;
+  case 'bNovo': { const n = S.n, nomes = S.nomes; S = novo(); S.n = n; S.nomes = nomes; hist = []; desenhar(); } break;
+ }
+});
+document.addEventListener('input', e => { if (e.target.dataset.i !== undefined) S.nomes[+e.target.dataset.i] = e.target.value; });
+
+const start = d => { S = d && d.fase ? d : novo(); desenhar(); mostraTempo(); };
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
